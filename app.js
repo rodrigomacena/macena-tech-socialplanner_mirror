@@ -91,27 +91,25 @@
       const k = iso(d), info = indice[k];
       const bps = postsDoDia(k);
       const cls = ["dia", d.getMonth() !== mes && "fora", k === hoje && "hoje", k === sel && "sel", !info && !bps.length && "vazio"].filter(Boolean).join(" ");
-      // em cima: o que a pauta recomenda; embaixo: o que está no Buffer
-      let rec = "";
+      // metade de cima: o que a pauta recomenda; metade de baixo: o que está no Buffer
+      let rec = "", extras = 0;
       if (info) {
-        const extras = info.reels.filter(r => !r.principal).length;
+        extras = info.reels.filter(r => !r.principal).length;
         const linha = (tipo, rot, chave, st, envio) => {
           const p = chave && ligacao.porChave[chave];
-          return `<div class="it ${tipo}${p ? " feito" : ""}"${envio ? ` draggable="true" data-arrasta="${esc(chave)}" title="Arraste para a parte do Buffer de um dia para agendar"` : ""}>${envio ? '<i class="pega"></i>' : ""}<span>${rot}</span>${p ? '<i class="ok" title="Já está no Buffer">✓</i>' : `<i class="st ${st}" title="${STATUS[st] || st}"></i>`}</div>`;
+          return `<div class="it ${tipo}${p ? " feito" : ""}"${envio ? ` draggable="true" data-arrasta="${esc(chave)}" title="Arraste para a metade escura de um dia para agendar no Buffer"` : ""}><span>${rot}</span>${p ? '<i class="ok" title="Já está no Buffer">✓</i>' : `<i class="st ${st}" title="${STATUS[st] || st}"></i>`}</div>`;
         };
         info.reels.filter(r => r.principal).forEach(r => rec += linha("r", "Reel", chaveB(k, r.id), r.status, r.envio));
         if (info.carrossel) rec += linha("c", "Carrossel", chaveB(k, "carrossel"), info.carrossel.status, info.carrossel.envio);
-        if (extras) rec += `<div class="it mais" title="${extras} ${extras === 1 ? "vídeo extra" : "vídeos extras"} (veja no detalhe do dia)"><span>+${extras} ${extras === 1 ? "extra" : "extras"}</span></div>`;
       }
-      const buf = bps.slice(0, 3).map(p => {
-        const tipo = ligacao.porPost[p.id];
-        return `<div class="it b ${tipo === "Carrossel" ? "c" : tipo ? "r" : "ig"}" title="${tipo || "Post feito fora da pauta"} · ${esc((p.texto || "").split("\n")[0])}">${selo(p, true)}</div>`;
-      }).join("") + (bps.length > 3 ? `<div class="it mais"><span>+${bps.length - 3}</span></div>` : "");
+      const lin = bp => { const tipo = ligacao.porPost[bp.id]; return `<div class="bl ${tipo === "Carrossel" ? "c" : tipo ? "r" : "o"}" title="${tipo || "Post fora da pauta"} · ${esc((bp.texto || "").split("\n")[0])}">${selo(bp, true)}<span>${tipo || "Post"}</span></div>`; };
+      const cabe = bps.length > 3 ? 2 : 3;
+      const buf = bps.length ? bps.slice(0, cabe).map(lin).join("") + (bps.length > cabe ? `<div class="bl mais">+${bps.length - cabe} no Buffer</div>` : "")
+        : `<div class="bl vazio-b">Sem agendamento</div>`;
       const dentro = d.getMonth() === mes;
       html += `<div class="${cls}" role="button" data-d="${k}" tabindex="${info || bps.length ? 0 : -1}" aria-label="${d.getDate()} de ${MESES[d.getMonth()]}${info ? ": " + esc(info.titulo) : ""}">
-        <span class="topo-dia"><span class="n">${d.getDate()}</span></span>
-        <div class="rec">${info ? `<span class="tt">${esc(info.titulo)}</span>` : ""}${rec}</div>
-        ${dentro ? `<div class="buf${bps.length ? "" : " vaz"}"><span class="buf-t">Buffer</span>${buf}</div>` : ""}</div>`;
+        <div class="rec"><div class="cab"><span class="n">${d.getDate()}</span>${info ? `<span class="tt" title="${esc(info.titulo)}">${esc(info.titulo)}</span>` : ""}${extras ? `<span class="ex" title="${extras} vídeos extras">+${extras}</span>` : ""}</div>${rec}</div>
+        <div class="buf">${dentro ? buf : ""}</div></div>`;
     }
     $("#dias").innerHTML = html;
     desenharStats();
