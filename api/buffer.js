@@ -8,8 +8,17 @@
 const CANAL_PADRAO = "6b0888d78541f09ecbb4fb8d";
 const CHAVE_ESTADO = "macena:buffer";
 
-const kvUrl = () => process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const kvToken = () => process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+// Aceita os nomes padrão e também nomes com prefixo (ex.: STORAGE_KV_REST_API_URL), que a Vercel cria
+// quando o banco é conectado com um prefixo personalizado.
+function acharEnv(sufixos) {
+  for (const suf of sufixos) if (process.env[suf]) return process.env[suf];
+  for (const [k, v] of Object.entries(process.env)) if (v && sufixos.some((suf) => k.endsWith("_" + suf))) return v;
+  return null;
+}
+const kvUrl = () => acharEnv(["KV_REST_API_URL", "UPSTASH_REDIS_REST_URL", "REDIS_REST_URL"]);
+const kvToken = () => acharEnv(["KV_REST_API_TOKEN", "UPSTASH_REDIS_REST_TOKEN", "REDIS_REST_TOKEN"]);
+// só nomes (nunca valores) das variáveis de banco, para diagnóstico
+const nomesBanco = () => Object.keys(process.env).filter((k) => /KV|REDIS|UPSTASH/i.test(k)).sort();
 
 async function kv(cmd) {
   if (!kvUrl() || !kvToken()) return null;
@@ -48,7 +57,7 @@ module.exports = async (req, res) => {
   try {
     if (req.method === "GET") {
       const estado = await lerEstado();
-      return res.status(200).json({ ok: true, estado, armazenamento: !!(kvUrl() && kvToken()), configurado: !!process.env.BUFFER_API_KEY });
+      return res.status(200).json({ ok: true, estado, armazenamento: !!(kvUrl() && kvToken()), configurado: !!process.env.BUFFER_API_KEY, variaveisBanco: nomesBanco() });
     }
     if (req.method !== "POST") return res.status(405).json({ ok: false, erro: "Método não permitido" });
 

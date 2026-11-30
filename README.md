@@ -10,3 +10,8 @@ Site estático (sem build) publicado na Vercel. Cada push na branch `main` vira 
 - `ferramentas/exemplo-pauta.json`: modelo do JSON que a rotina diária preenche.
 
 Status possíveis: rascunho, em-revisao, pronto (aprovado), agendado, postado.
+
+## Envio para o Buffer
+`api/buffer.js` (função da Vercel) recebe o formulário do painel e cria o post no Buffer pela API GraphQL.
+Variáveis na Vercel: `BUFFER_API_KEY`, `PAINEL_SENHA` e o armazenamento Upstash Redis (`KV_REST_API_URL`/`KV_REST_API_TOKEN`),
+que guarda o que já foi enviado. Só o Reel principal (com `video_post`) e o carrossel (com `slides_post`) têm o botão.
