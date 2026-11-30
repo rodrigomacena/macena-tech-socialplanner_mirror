@@ -189,6 +189,13 @@
     arrastando = it.dataset.arrasta; e.dataTransfer.effectAllowed = "copy"; e.dataTransfer.setData("text/plain", arrastando);
     document.body.classList.add("arrastando");
   });
+  // Reels do painel da direita (inclusive os "outros vídeos") também podem ser arrastados até o Buffer
+  $("#det").addEventListener("dragstart", e => {
+    const it = e.target.closest("[data-arrasta]"); if (!it) return;
+    arrastando = it.dataset.arrasta; e.dataTransfer.effectAllowed = "copy"; e.dataTransfer.setData("text/plain", arrastando);
+    document.body.classList.add("arrastando");
+  });
+  $("#det").addEventListener("dragend", () => { arrastando = null; document.body.classList.remove("arrastando"); document.querySelectorAll(".dia.alvo").forEach(x => x.classList.remove("alvo")); });
   $(".bloco-cal").addEventListener("dragend", () => { arrastando = null; document.body.classList.remove("arrastando"); document.querySelectorAll(".dia.alvo").forEach(x => x.classList.remove("alvo")); });
   $(".bloco-cal").addEventListener("dragover", e => {
     const c = e.target.closest("#diasB .dia"); if (!arrastando || !c || c.classList.contains("fora")) return;
@@ -270,8 +277,8 @@
     } else if (princ.length) {
       h += `<div class="card"><span class="eye">carrossel</span><p class="lead" style="margin-top:8px">Sem carrossel neste dia. Eles saem 2 a 3 vezes por semana.</p></div>`;
     }
-    if (outros.length) h += `<div class="card"><div class="sec-t"><span class="eye">outros vídeos produzidos (${outros.length})</span></div><div class="outros">${
-      outros.map(r => `<button class="outro" data-video="${esc(r.video||"")}"><img src="${esc(r.capa||"")}" alt="" loading="lazy"><span>${esc(r.titulo)}</span><span style="display:flex;align-items:center;gap:6px;color:var(--txt3);font-size:11px"><i class="st ${r.status}"></i>${STATUS[r.status]||""}${r.duracao ? " · " + Math.round(r.duracao) + " s" : ""}</span></button>`).join("")}</div></div>`;
+    if (outros.length) h += `<div class="card"><div class="sec-t"><span class="eye">outros vídeos produzidos (${outros.length})</span><small class="dica-arr">Arraste um vídeo até um dia do calendário do Buffer para agendar</small></div><div class="outros">${
+      outros.map(r => `<button class="outro" data-video="${esc(r.video||"")}"${r.video_post ? ` draggable="true" data-arrasta="${esc(d.data + ":" + r.id)}" title="Arraste até um dia do calendário do Buffer para agendar"` : ""}><img src="${esc(r.capa||"")}" alt="" loading="lazy" draggable="false"><span>${esc(r.titulo)}</span><span style="display:flex;align-items:center;gap:6px;color:var(--txt3);font-size:11px"><i class="st ${r.status}"></i>${STATUS[r.status]||""}${r.duracao ? " · " + Math.round(r.duracao) + " s" : ""}</span></button>`).join("")}</div></div>`;
     if (d.ideias && d.ideias.length) h += `<div class="card"><div class="sec-t"><span class="eye">ideias com potencial</span></div><ol class="id">${
       d.ideias.map(i => `<li><b>${esc(i.titulo)}</b>${i.texto ? `<br><span>${esc(i.texto)}</span>` : ""}</li>`).join("")}</ol></div>`;
     if (d.notas) h += `<div class="card"><span class="eye">notas</span><p class="lead" style="margin-top:8px">${esc(d.notas)}</p></div>`;

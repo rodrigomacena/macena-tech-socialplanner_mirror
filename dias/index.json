@@ -1,5 +1,5 @@
 {
- "atualizado": "2026-11-30T14:05-03:00",
+ "atualizado": "2026-11-30T15:31-03:00",
  "dias": [
   {
    "data": "2026-11-26",
@@ -44,7 +44,7 @@
      "principal": false,
      "horario": "",
      "leg": "Esse desconto de 50% é real? 🤔\n\nÀs vezes o preço sobe antes da Black Friday só pra \"cair\" hoje. E 86% dos brasileiros vão usar IA nas compras este ano.\n\n3 pergu",
-     "envio": false
+     "envio": true
     }
    ],
    "carrossel": {
@@ -76,7 +76,7 @@
      "principal": false,
      "horario": "",
      "leg": "",
-     "envio": false
+     "envio": true
     },
     {
      "id": "bit-prompt-bom",
@@ -85,7 +85,7 @@
      "principal": false,
      "horario": "",
      "leg": "",
-     "envio": false
+     "envio": true
     },
     {
      "id": "bit-memoria",
@@ -94,7 +94,7 @@
      "principal": false,
      "horario": "",
      "leg": "",
-     "envio": false
+     "envio": true
     },
     {
      "id": "bit-agente",
@@ -103,7 +103,7 @@
      "principal": false,
      "horario": "",
      "leg": "",
-     "envio": false
+     "envio": true
     },
     {
      "id": "bit-inventa",
@@ -112,7 +112,7 @@
      "principal": false,
      "horario": "",
      "leg": "",
-     "envio": false
+     "envio": true
     },
     {
      "id": "bit-respostas",
@@ -121,7 +121,7 @@
      "principal": false,
      "horario": "",
      "leg": "",
-     "envio": false
+     "envio": true
     },
     {
      "id": "bit-imagem",
@@ -130,7 +130,7 @@
      "principal": false,
      "horario": "",
      "leg": "",
-     "envio": false
+     "envio": true
     },
     {
      "id": "bit-dados",
@@ -139,7 +139,7 @@
      "principal": false,
      "horario": "",
      "leg": "",
-     "envio": false
+     "envio": true
     },
     {
      "id": "bit-educada",
@@ -148,7 +148,7 @@
      "principal": false,
      "horario": "",
      "leg": "",
-     "envio": false
+     "envio": true
     },
     {
      "id": "bit-sentimentos",
@@ -157,7 +157,7 @@
      "principal": false,
      "horario": "",
      "leg": "",
-     "envio": false
+     "envio": true
     },
     {
      "id": "bit-emprego",
@@ -166,7 +166,7 @@
      "principal": false,
      "horario": "",
      "leg": "",
-     "envio": false
+     "envio": true
     },
     {
      "id": "bit-recusa",
@@ -175,7 +175,7 @@
      "principal": false,
      "horario": "",
      "leg": "",
-     "envio": false
+     "envio": true
     },
     {
      "id": "bit-energia",
@@ -184,7 +184,7 @@
      "principal": false,
      "horario": "",
      "leg": "",
-     "envio": false
+     "envio": true
     },
     {
      "id": "bit-por-favor",
@@ -193,7 +193,7 @@
      "principal": false,
      "horario": "",
      "leg": "",
-     "envio": false
+     "envio": true
     },
     {
      "id": "bit-foto-ia",
@@ -202,7 +202,7 @@
      "principal": false,
      "horario": "",
      "leg": "",
-     "envio": false
+     "envio": true
     },
     {
      "id": "bit-cria-imagem",
@@ -211,7 +211,7 @@
      "principal": false,
      "horario": "",
      "leg": "",
-     "envio": false
+     "envio": true
     },
     {
      "id": "bit-golpe-prompt",
@@ -220,7 +220,7 @@
      "principal": false,
      "horario": "",
      "leg": "",
-     "envio": false
+     "envio": true
     },
     {
      "id": "bit-logistica",
@@ -229,7 +229,7 @@
      "principal": false,
      "horario": "",
      "leg": "",
-     "envio": false
+     "envio": true
     }
    ],
    "carrossel": {

@@ -1,82 +1,83 @@
 {
- "data": "2026-11-27",
- "titulo": "Black Friday e conversas indo a leilão",
- "destaque": "Black Friday",
- "resumo": "Black Friday com IA (Reel + carrossel de 5 prompts) e o Story narrado da Character.AI, que virou o post de maior alcance da conta.",
- "tendencias": [
-  {
-   "titulo": "Character.AI coloca à venda dados de 21 milhões de contas",
-   "angulo": "O chat da IA não é um diário: 3 cuidados.",
-   "fonte": "Exame, 26/11",
-   "url": "https://exame.com/tecnologia/character-ai-pode-mudar-de-dono-por-us-10-milhoes-e-conversas-estao-incluidas-no-leilao/"
-  },
-  {
-   "titulo": "86% dos brasileiros vão usar IA nas compras de Black Friday",
-   "angulo": "Perguntas pra IA antes de comprar.",
-   "fonte": "",
-   "url": ""
-  }
- ],
- "ideias": [],
- "reels": [
-  {
-   "id": "character-ai",
-   "titulo": "Suas conversas com IA indo a leilão (Character.AI)",
-   "formato": "Story narrado",
-   "duracao": 39.5,
-   "status": "postado",
-   "principal": true,
-   "roteiro": [
-    "Imagina suas conversas com a IA indo a leilão. Isso tá acontecendo agora.",
-    "A Character.AI pediu recuperação judicial nos Estados Unidos e colocou à venda os dados de mais de 21 milhões de contas.",
-    "Inclusive o que as pessoas escreveram nos chats. O lance inicial é de 10 milhões de dólares, e o leilão é dia 1º de dezembro.",
-    "A lição pra gente: o chat da IA não é um diário. Então, três cuidados.",
-    "Um: não cole CPF, senha nem dado de cliente.",
-    "Dois: nas configurações, desligue o uso das suas conversas pra treinar a IA.",
-    "Três: apague o histórico do que não precisa ficar lá.",
-    "Salva esse vídeo e manda pra quem conta tudo pra IA."
-   ],
-   "legenda": "Suas conversas com IA podem virar mercadoria. 😬\nA Character.AI entrou em recuperação judicial nos EUA e o pacote à venda inclui os chats de mais de 21 milhões de contas. Leilão marcado pra 1º/12.\n3 cuidados pra hoje: não cole dado sensível, desligue o treino com suas conversas e limpe o histórico.\nManda pra quem conta tudo pro ChatGPT 👇\n#inteligenciaartificial #privacidade #ia #chatgpt #dicasdeia",
-   "nota": "Maior alcance da conta: 2.350 pessoas e 14 compartilhamentos (4,9x a mediana).",
-   "video": "midia/2026-11-27/character-ai.mp4",
-   "capa": "midia/2026-11-27/character-ai-capa.jpg",
-   "video_post": "midia/2026-11-27/character-ai-post.mp4"
-  },
-  {
-   "id": "blackfriday",
-   "titulo": "Black Friday: esse desconto de 50% é real?",
-   "formato": "Reel motion",
-   "duracao": 30.7,
-   "status": "pronto",
-   "legenda": "Esse desconto de 50% é real? 🤔\n\nÀs vezes o preço sobe antes da Black Friday só pra \"cair\" hoje. E 86% dos brasileiros vão usar IA nas compras este ano.\n\n3 perguntas pra fazer pra IA antes de comprar:\n1️⃣ \"Esse preço é bom? E nos últimos 3 meses?\"\n2️⃣ \"Onde tá mais barato, com frete?\"\n3️⃣ \"Essa loja tem reclamação recente?\"\n\n⚠️ E antes de pagar: abra o link e confira o preço no site oficial.\n\nSalva e manda pro grupo da família antes que alguém compre errado. 😅\n\nQual produto você tá de olho hoje? 👇\n\n#blackfriday #blackfriday2026 #inteligenciaartificial #chatgpt #ia #dicasdeia #compras #economia #promocao #tecnologia",
-   "video": "midia/2026-11-27/blackfriday.mp4",
-   "capa": "midia/2026-11-27/blackfriday-capa.jpg"
-  }
- ],
- "carrossel": {
-  "titulo": "Black Friday: 5 prompts de IA contra desconto falso",
-  "status": "postado",
-  "legenda": "",
-  "nota": "Alcance 260 (1,0x a mediana).",
-  "slides": [
-   "midia/2026-11-27/slide-1.jpg",
-   "midia/2026-11-27/slide-2.jpg",
-   "midia/2026-11-27/slide-3.jpg",
-   "midia/2026-11-27/slide-4.jpg",
-   "midia/2026-11-27/slide-5.jpg",
-   "midia/2026-11-27/slide-6.jpg",
-   "midia/2026-11-27/slide-7.jpg",
-   "midia/2026-11-27/slide-8.jpg"
+  "data": "2026-11-27",
+  "titulo": "Black Friday e conversas indo a leilão",
+  "destaque": "Black Friday",
+  "resumo": "Black Friday com IA (Reel + carrossel de 5 prompts) e o Story narrado da Character.AI, que virou o post de maior alcance da conta.",
+  "tendencias": [
+    {
+      "titulo": "Character.AI coloca à venda dados de 21 milhões de contas",
+      "angulo": "O chat da IA não é um diário: 3 cuidados.",
+      "fonte": "Exame, 26/11",
+      "url": "https://exame.com/tecnologia/character-ai-pode-mudar-de-dono-por-us-10-milhoes-e-conversas-estao-incluidas-no-leilao/"
+    },
+    {
+      "titulo": "86% dos brasileiros vão usar IA nas compras de Black Friday",
+      "angulo": "Perguntas pra IA antes de comprar.",
+      "fonte": "",
+      "url": ""
+    }
   ],
-  "slides_post": [
-   "midia/2026-11-27/slide-1-post.jpg",
-   "midia/2026-11-27/slide-2-post.jpg",
-   "midia/2026-11-27/slide-3-post.jpg",
-   "midia/2026-11-27/slide-4-post.jpg",
-   "midia/2026-11-27/slide-5-post.jpg",
-   "midia/2026-11-27/slide-6-post.jpg",
-   "midia/2026-11-27/slide-7-post.jpg",
-   "midia/2026-11-27/slide-8-post.jpg"
-  ]
- }
+  "ideias": [],
+  "reels": [
+    {
+      "id": "character-ai",
+      "titulo": "Suas conversas com IA indo a leilão (Character.AI)",
+      "formato": "Story narrado",
+      "duracao": 39.5,
+      "status": "postado",
+      "principal": true,
+      "roteiro": [
+        "Imagina suas conversas com a IA indo a leilão. Isso tá acontecendo agora.",
+        "A Character.AI pediu recuperação judicial nos Estados Unidos e colocou à venda os dados de mais de 21 milhões de contas.",
+        "Inclusive o que as pessoas escreveram nos chats. O lance inicial é de 10 milhões de dólares, e o leilão é dia 1º de dezembro.",
+        "A lição pra gente: o chat da IA não é um diário. Então, três cuidados.",
+        "Um: não cole CPF, senha nem dado de cliente.",
+        "Dois: nas configurações, desligue o uso das suas conversas pra treinar a IA.",
+        "Três: apague o histórico do que não precisa ficar lá.",
+        "Salva esse vídeo e manda pra quem conta tudo pra IA."
+      ],
+      "legenda": "Suas conversas com IA podem virar mercadoria. 😬\nA Character.AI entrou em recuperação judicial nos EUA e o pacote à venda inclui os chats de mais de 21 milhões de contas. Leilão marcado pra 1º/12.\n3 cuidados pra hoje: não cole dado sensível, desligue o treino com suas conversas e limpe o histórico.\nManda pra quem conta tudo pro ChatGPT 👇\n#inteligenciaartificial #privacidade #ia #chatgpt #dicasdeia",
+      "nota": "Maior alcance da conta: 2.350 pessoas e 14 compartilhamentos (4,9x a mediana).",
+      "video": "midia/2026-11-27/character-ai.mp4",
+      "capa": "midia/2026-11-27/character-ai-capa.jpg",
+      "video_post": "midia/2026-11-27/character-ai-post.mp4"
+    },
+    {
+      "id": "blackfriday",
+      "titulo": "Black Friday: esse desconto de 50% é real?",
+      "formato": "Reel motion",
+      "duracao": 30.7,
+      "status": "pronto",
+      "legenda": "Esse desconto de 50% é real? 🤔\n\nÀs vezes o preço sobe antes da Black Friday só pra \"cair\" hoje. E 86% dos brasileiros vão usar IA nas compras este ano.\n\n3 perguntas pra fazer pra IA antes de comprar:\n1️⃣ \"Esse preço é bom? E nos últimos 3 meses?\"\n2️⃣ \"Onde tá mais barato, com frete?\"\n3️⃣ \"Essa loja tem reclamação recente?\"\n\n⚠️ E antes de pagar: abra o link e confira o preço no site oficial.\n\nSalva e manda pro grupo da família antes que alguém compre errado. 😅\n\nQual produto você tá de olho hoje? 👇\n\n#blackfriday #blackfriday2026 #inteligenciaartificial #chatgpt #ia #dicasdeia #compras #economia #promocao #tecnologia",
+      "video": "midia/2026-11-27/blackfriday.mp4",
+      "capa": "midia/2026-11-27/blackfriday-capa.jpg",
+      "video_post": "midia/2026-11-27/blackfriday-post.mp4"
+    }
+  ],
+  "carrossel": {
+    "titulo": "Black Friday: 5 prompts de IA contra desconto falso",
+    "status": "postado",
+    "legenda": "",
+    "nota": "Alcance 260 (1,0x a mediana).",
+    "slides": [
+      "midia/2026-11-27/slide-1.jpg",
+      "midia/2026-11-27/slide-2.jpg",
+      "midia/2026-11-27/slide-3.jpg",
+      "midia/2026-11-27/slide-4.jpg",
+      "midia/2026-11-27/slide-5.jpg",
+      "midia/2026-11-27/slide-6.jpg",
+      "midia/2026-11-27/slide-7.jpg",
+      "midia/2026-11-27/slide-8.jpg"
+    ],
+    "slides_post": [
+      "midia/2026-11-27/slide-1-post.jpg",
+      "midia/2026-11-27/slide-2-post.jpg",
+      "midia/2026-11-27/slide-3-post.jpg",
+      "midia/2026-11-27/slide-4-post.jpg",
+      "midia/2026-11-27/slide-5-post.jpg",
+      "midia/2026-11-27/slide-6-post.jpg",
+      "midia/2026-11-27/slide-7-post.jpg",
+      "midia/2026-11-27/slide-8-post.jpg"
+    ]
+  }
 }

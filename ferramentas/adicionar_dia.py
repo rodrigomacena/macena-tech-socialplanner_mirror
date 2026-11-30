@@ -8,7 +8,7 @@ O arquivo de pauta é o JSON do dia (formato em ferramentas/exemplo-pauta.json).
 Campos terminados em "_fonte" apontam para arquivos em /mnt/project-files: o script
 gera versões leves para a web em midia/<data>/ e troca o campo pelo caminho final.
   reels[].video_fonte   -> reels[].video  (MP4 720p, ~3-6 MB)
-  reels[].video_fonte   -> também reels[].video_post (1080p, qualidade de postagem) no Reel principal
+  reels[].video_fonte   -> também reels[].video_post (1080p, qualidade de postagem) em todo Reel
   reels[].capa_fonte    -> reels[].capa   (JPG). Sem capa, tira um quadro do vídeo.
   carrossel.slides_fonte (pasta com slide-N.png) -> carrossel.slides [JPG leve] e carrossel.slides_post [JPG alta]
 Dados de status: rascunho | em-revisao | pronto | agendado | postado
@@ -61,7 +61,7 @@ def processar(p):
             dst = os.path.join(pasta, nome + ".mp4")
             video_web(fonte, dst)
             r["video"] = rel(dst)
-            if r.get("principal"):
+            if True:  # todo Reel ganha versão de postagem, para poder ir ao Buffer arrastando
                 dpost = os.path.join(pasta, nome + "-post.mp4")
                 video_post(fonte, dpost)
                 r["video_post"] = rel(dpost)

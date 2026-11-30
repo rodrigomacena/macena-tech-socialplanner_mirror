@@ -1,251 +1,269 @@
 {
- "data": "2026-11-28",
- "titulo": "O ChatGPT pode ganhar o poder de ligar por você",
- "destaque": "ligar por você",
- "resumo": "Pauta de sábado sobre o ChatGPT no Android, com carrossel de 8 slides e Story narrado. No mesmo dia nasceu a série do Bit (vídeos didáticos estilo jogo).",
- "tendencias": [
-  {
-   "titulo": "ChatGPT no Android pode ligar, mandar SMS e ler a tela",
-   "angulo": "O assistente do celular vira agente. Gancho para falar de permissões.",
-   "fonte": "Canaltech, 27/11",
-   "url": "https://canaltech.com.br/inteligencia-artificial/chatgpt-quer-tomar-vaga-do-gemini-no-android-fazendo-ligacoes-e-lendo-a-tela/"
-  },
-  {
-   "titulo": "ChatGPT corrigiu erro de cobrança e os limites acabam mais rápido",
-   "angulo": "Pedidos mais curtos e certeiros para render o plano.",
-   "fonte": "The Next Web",
-   "url": "https://thenextweb.com/news/openai-billing-mistake-gpt-6-2-usage-limits"
-  },
-  {
-   "titulo": "Agente de compras da Meta chega ao Reino Unido e o regulador reclama",
-   "angulo": "Se um agente pagar por você, ponha limite de gasto.",
-   "fonte": "WIRED",
-   "url": "https://www.wired.com/story/meta-refused-to-share-muse-for-testing-uk-financial-watchdog-complains/"
-  }
- ],
- "ideias": [
-  {
-   "titulo": "Eu li as permissões dos meus 5 apps de IA",
-   "texto": "Reel em tela gravada mostrando o que cada app pede e o que você desligou."
-  },
-  {
-   "titulo": "Seu plano do ChatGPT acaba antes? 3 jeitos de gastar menos",
-   "texto": "Carrossel antes e depois de pedidos: o prompt longo e o curto."
-  },
-  {
-   "titulo": "Você deixaria a IA fazer uma compra por você?",
-   "texto": "Story com enquete e, no dia seguinte, o resultado com a dica do limite de gasto."
-  }
- ],
- "reels": [
-  {
-   "id": "chatgpt-liga",
-   "titulo": "O ChatGPT pode ganhar o poder de ligar por você",
-   "formato": "Story narrado (pauta)",
-   "duracao": 34.2,
-   "status": "em-revisao",
-   "principal": true,
-   "roteiro": [
-    "Já imaginou o ChatGPT ligando por você?",
-    "Isso pode estar chegando. No código do app pra Android, acharam funções novas.",
-    "Ligar, ler e mandar SMS, ver seus contatos, controlar a música e até ler o que está na sua tela.",
-    "A OpenAI ainda não confirmou, e não tem data pro Brasil.",
-    "Mas o recado é claro. O assistente do celular vai virar um agente que faz as coisas por você.",
-    "Então, uma dica pra hoje. Quando um app de IA pedir permissão, leia com calma e libere só o que você usa.",
-    "Salva esse vídeo e manda pra quem vive no celular!"
-   ],
-   "video": "midia/2026-11-28/chatgpt-liga.mp4",
-   "capa": "midia/2026-11-28/chatgpt-liga-capa.jpg",
-   "video_post": "midia/2026-11-28/chatgpt-liga-post.mp4"
-  },
-  {
-   "id": "bit-caminho-ia",
-   "titulo": "O caminho da IA, do prompt à resposta",
-   "formato": "Reel do Bit",
-   "duracao": 93.1,
-   "status": "postado",
-   "nota": "Alcance 1.001 e 24 s de tempo médio (2,7x a mediana).",
-   "video": "midia/2026-11-28/bit-caminho-ia.mp4",
-   "capa": "midia/2026-11-28/bit-caminho-ia-capa.jpg"
-  },
-  {
-   "id": "bit-prompt-bom",
-   "titulo": "O que é um prompt bom?",
-   "formato": "Reel do Bit",
-   "duracao": 87.7,
-   "status": "em-revisao",
-   "video": "midia/2026-11-28/bit-prompt-bom.mp4",
-   "capa": "midia/2026-11-28/bit-prompt-bom-capa.jpg"
-  },
-  {
-   "id": "bit-memoria",
-   "titulo": "A IA tem memória? (com o Kenny)",
-   "formato": "Reel do Bit",
-   "duracao": 100.7,
-   "status": "em-revisao",
-   "video": "midia/2026-11-28/bit-memoria.mp4",
-   "capa": "midia/2026-11-28/bit-memoria-capa.jpg"
-  },
-  {
-   "id": "bit-agente",
-   "titulo": "O que é um agente de IA?",
-   "formato": "Reel do Bit",
-   "duracao": 101.8,
-   "status": "em-revisao",
-   "video": "midia/2026-11-28/bit-agente.mp4",
-   "capa": "midia/2026-11-28/bit-agente-capa.jpg"
-  },
-  {
-   "id": "bit-inventa",
-   "titulo": "Por que a IA \"inventa\" coisas? (alucinação)",
-   "formato": "Reel do Bit",
-   "duracao": 88.6,
-   "status": "em-revisao",
-   "video": "midia/2026-11-28/bit-inventa.mp4",
-   "capa": "midia/2026-11-28/bit-inventa-capa.jpg"
-  },
-  {
-   "id": "bit-respostas",
-   "titulo": "Mesma pergunta, respostas diferentes: por quê?",
-   "formato": "Reel do Bit",
-   "duracao": 89.9,
-   "status": "em-revisao",
-   "video": "midia/2026-11-28/bit-respostas.mp4",
-   "capa": "midia/2026-11-28/bit-respostas-capa.jpg"
-  },
-  {
-   "id": "bit-imagem",
-   "titulo": "Como a IA \"lê\" uma imagem?",
-   "formato": "Reel do Bit",
-   "duracao": 89.9,
-   "status": "em-revisao",
-   "video": "midia/2026-11-28/bit-imagem.mp4",
-   "capa": "midia/2026-11-28/bit-imagem-capa.jpg"
-  },
-  {
-   "id": "bit-dados",
-   "titulo": "O que a IA faz com os dados que eu mando?",
-   "formato": "Reel do Bit",
-   "duracao": 87.9,
-   "status": "em-revisao",
-   "video": "midia/2026-11-28/bit-dados.mp4",
-   "capa": "midia/2026-11-28/bit-dados-capa.jpg"
-  },
-  {
-   "id": "bit-educada",
-   "titulo": "Por que a IA é tão educada (puxa-saco)?",
-   "formato": "Reel do Bit",
-   "duracao": 88.8,
-   "status": "em-revisao",
-   "video": "midia/2026-11-28/bit-educada.mp4",
-   "capa": "midia/2026-11-28/bit-educada-capa.jpg"
-  },
-  {
-   "id": "bit-sentimentos",
-   "titulo": "A IA pode ter sentimentos?",
-   "formato": "Reel do Bit",
-   "duracao": 89.7,
-   "status": "em-revisao",
-   "video": "midia/2026-11-28/bit-sentimentos.mp4",
-   "capa": "midia/2026-11-28/bit-sentimentos-capa.jpg"
-  },
-  {
-   "id": "bit-emprego",
-   "titulo": "A IA vai roubar meu emprego?",
-   "formato": "Reel do Bit",
-   "duracao": 88.8,
-   "status": "em-revisao",
-   "video": "midia/2026-11-28/bit-emprego.mp4",
-   "capa": "midia/2026-11-28/bit-emprego-capa.jpg"
-  },
-  {
-   "id": "bit-recusa",
-   "titulo": "Por que a IA recusa alguns pedidos?",
-   "formato": "Reel do Bit",
-   "duracao": 83.3,
-   "status": "em-revisao",
-   "video": "midia/2026-11-28/bit-recusa.mp4",
-   "capa": "midia/2026-11-28/bit-recusa-capa.jpg"
-  },
-  {
-   "id": "bit-energia",
-   "titulo": "Quanta energia gasta uma pergunta pra IA?",
-   "formato": "Reel do Bit",
-   "duracao": 89.5,
-   "status": "em-revisao",
-   "video": "midia/2026-11-28/bit-energia.mp4",
-   "capa": "midia/2026-11-28/bit-energia-capa.jpg"
-  },
-  {
-   "id": "bit-por-favor",
-   "titulo": "Por que falar \"por favor\" pra IA pode ajudar?",
-   "formato": "Reel do Bit",
-   "duracao": 90.3,
-   "status": "em-revisao",
-   "video": "midia/2026-11-28/bit-por-favor.mp4",
-   "capa": "midia/2026-11-28/bit-por-favor-capa.jpg"
-  },
-  {
-   "id": "bit-foto-ia",
-   "titulo": "Como saber se uma foto ou vídeo é IA?",
-   "formato": "Reel do Bit",
-   "duracao": 90.4,
-   "status": "em-revisao",
-   "video": "midia/2026-11-28/bit-foto-ia.mp4",
-   "capa": "midia/2026-11-28/bit-foto-ia-capa.jpg"
-  },
-  {
-   "id": "bit-cria-imagem",
-   "titulo": "Como a IA cria uma imagem do zero?",
-   "formato": "Reel do Bit",
-   "duracao": 87.9,
-   "status": "em-revisao",
-   "video": "midia/2026-11-28/bit-cria-imagem.mp4",
-   "capa": "midia/2026-11-28/bit-cria-imagem-capa.jpg"
-  },
-  {
-   "id": "bit-golpe-prompt",
-   "titulo": "A IA pode ser hackeada com uma frase? (golpe do prompt)",
-   "formato": "Reel do Bit",
-   "duracao": 89.1,
-   "status": "em-revisao",
-   "video": "midia/2026-11-28/bit-golpe-prompt.mp4",
-   "capa": "midia/2026-11-28/bit-golpe-prompt-capa.jpg"
-  },
-  {
-   "id": "bit-logistica",
-   "titulo": "Como a IA ajuda na logística da empresa (10 s)",
-   "formato": "Reel do Bit (curto)",
-   "duracao": 10.0,
-   "status": "em-revisao",
-   "video": "midia/2026-11-28/bit-logistica.mp4",
-   "capa": "midia/2026-11-28/bit-logistica-capa.jpg"
-  }
- ],
- "carrossel": {
+  "data": "2026-11-28",
   "titulo": "O ChatGPT pode ganhar o poder de ligar por você",
-  "status": "em-revisao",
-  "horario": "11:00",
-  "legenda": "O ChatGPT pode ganhar o poder de ligar, mandar SMS e ler a sua tela no Android.\n\nAcharam no código do app pra Android seis funções novas: fazer ligações, ler e mandar SMS, ver contatos e histórico de chamadas, controlar a música e entender o que está aberto na tela.\n\nA OpenAI ainda não confirmou e não tem data pro Brasil. Mas o caminho é esse: o assistente do celular vai virar um agente que faz as coisas por você.\n\nA dica de hoje leva dois minutos. Abra Configurações, Apps, escolha o app de IA e veja as permissões. Deixe ligado só o que você usa de verdade.\n\nVocê deixaria a IA ligar no seu nome? Conta aqui nos comentários.\nSalva pra lembrar quando chegar e manda pra quem vive no celular.\n\n#inteligenciaartificial #chatgpt #android #dicasdecelular #macenatech",
-  "slides": [
-   "midia/2026-11-28/slide-1.jpg",
-   "midia/2026-11-28/slide-2.jpg",
-   "midia/2026-11-28/slide-3.jpg",
-   "midia/2026-11-28/slide-4.jpg",
-   "midia/2026-11-28/slide-5.jpg",
-   "midia/2026-11-28/slide-6.jpg",
-   "midia/2026-11-28/slide-7.jpg",
-   "midia/2026-11-28/slide-8.jpg"
+  "destaque": "ligar por você",
+  "resumo": "Pauta de sábado sobre o ChatGPT no Android, com carrossel de 8 slides e Story narrado. No mesmo dia nasceu a série do Bit (vídeos didáticos estilo jogo).",
+  "tendencias": [
+    {
+      "titulo": "ChatGPT no Android pode ligar, mandar SMS e ler a tela",
+      "angulo": "O assistente do celular vira agente. Gancho para falar de permissões.",
+      "fonte": "Canaltech, 27/11",
+      "url": "https://canaltech.com.br/inteligencia-artificial/chatgpt-quer-tomar-vaga-do-gemini-no-android-fazendo-ligacoes-e-lendo-a-tela/"
+    },
+    {
+      "titulo": "ChatGPT corrigiu erro de cobrança e os limites acabam mais rápido",
+      "angulo": "Pedidos mais curtos e certeiros para render o plano.",
+      "fonte": "The Next Web",
+      "url": "https://thenextweb.com/news/openai-billing-mistake-gpt-6-2-usage-limits"
+    },
+    {
+      "titulo": "Agente de compras da Meta chega ao Reino Unido e o regulador reclama",
+      "angulo": "Se um agente pagar por você, ponha limite de gasto.",
+      "fonte": "WIRED",
+      "url": "https://www.wired.com/story/meta-refused-to-share-muse-for-testing-uk-financial-watchdog-complains/"
+    }
   ],
-  "slides_post": [
-   "midia/2026-11-28/slide-1-post.jpg",
-   "midia/2026-11-28/slide-2-post.jpg",
-   "midia/2026-11-28/slide-3-post.jpg",
-   "midia/2026-11-28/slide-4-post.jpg",
-   "midia/2026-11-28/slide-5-post.jpg",
-   "midia/2026-11-28/slide-6-post.jpg",
-   "midia/2026-11-28/slide-7-post.jpg",
-   "midia/2026-11-28/slide-8-post.jpg"
-  ]
- }
+  "ideias": [
+    {
+      "titulo": "Eu li as permissões dos meus 5 apps de IA",
+      "texto": "Reel em tela gravada mostrando o que cada app pede e o que você desligou."
+    },
+    {
+      "titulo": "Seu plano do ChatGPT acaba antes? 3 jeitos de gastar menos",
+      "texto": "Carrossel antes e depois de pedidos: o prompt longo e o curto."
+    },
+    {
+      "titulo": "Você deixaria a IA fazer uma compra por você?",
+      "texto": "Story com enquete e, no dia seguinte, o resultado com a dica do limite de gasto."
+    }
+  ],
+  "reels": [
+    {
+      "id": "chatgpt-liga",
+      "titulo": "O ChatGPT pode ganhar o poder de ligar por você",
+      "formato": "Story narrado (pauta)",
+      "duracao": 34.2,
+      "status": "em-revisao",
+      "principal": true,
+      "roteiro": [
+        "Já imaginou o ChatGPT ligando por você?",
+        "Isso pode estar chegando. No código do app pra Android, acharam funções novas.",
+        "Ligar, ler e mandar SMS, ver seus contatos, controlar a música e até ler o que está na sua tela.",
+        "A OpenAI ainda não confirmou, e não tem data pro Brasil.",
+        "Mas o recado é claro. O assistente do celular vai virar um agente que faz as coisas por você.",
+        "Então, uma dica pra hoje. Quando um app de IA pedir permissão, leia com calma e libere só o que você usa.",
+        "Salva esse vídeo e manda pra quem vive no celular!"
+      ],
+      "video": "midia/2026-11-28/chatgpt-liga.mp4",
+      "capa": "midia/2026-11-28/chatgpt-liga-capa.jpg",
+      "video_post": "midia/2026-11-28/chatgpt-liga-post.mp4"
+    },
+    {
+      "id": "bit-caminho-ia",
+      "titulo": "O caminho da IA, do prompt à resposta",
+      "formato": "Reel do Bit",
+      "duracao": 93.1,
+      "status": "postado",
+      "nota": "Alcance 1.001 e 24 s de tempo médio (2,7x a mediana).",
+      "video": "midia/2026-11-28/bit-caminho-ia.mp4",
+      "capa": "midia/2026-11-28/bit-caminho-ia-capa.jpg",
+      "video_post": "midia/2026-11-28/bit-caminho-ia-post.mp4"
+    },
+    {
+      "id": "bit-prompt-bom",
+      "titulo": "O que é um prompt bom?",
+      "formato": "Reel do Bit",
+      "duracao": 87.7,
+      "status": "em-revisao",
+      "video": "midia/2026-11-28/bit-prompt-bom.mp4",
+      "capa": "midia/2026-11-28/bit-prompt-bom-capa.jpg",
+      "video_post": "midia/2026-11-28/bit-prompt-bom-post.mp4"
+    },
+    {
+      "id": "bit-memoria",
+      "titulo": "A IA tem memória? (com o Kenny)",
+      "formato": "Reel do Bit",
+      "duracao": 100.7,
+      "status": "em-revisao",
+      "video": "midia/2026-11-28/bit-memoria.mp4",
+      "capa": "midia/2026-11-28/bit-memoria-capa.jpg",
+      "video_post": "midia/2026-11-28/bit-memoria-post.mp4"
+    },
+    {
+      "id": "bit-agente",
+      "titulo": "O que é um agente de IA?",
+      "formato": "Reel do Bit",
+      "duracao": 101.8,
+      "status": "em-revisao",
+      "video": "midia/2026-11-28/bit-agente.mp4",
+      "capa": "midia/2026-11-28/bit-agente-capa.jpg",
+      "video_post": "midia/2026-11-28/bit-agente-post.mp4"
+    },
+    {
+      "id": "bit-inventa",
+      "titulo": "Por que a IA \"inventa\" coisas? (alucinação)",
+      "formato": "Reel do Bit",
+      "duracao": 88.6,
+      "status": "em-revisao",
+      "video": "midia/2026-11-28/bit-inventa.mp4",
+      "capa": "midia/2026-11-28/bit-inventa-capa.jpg",
+      "video_post": "midia/2026-11-28/bit-inventa-post.mp4"
+    },
+    {
+      "id": "bit-respostas",
+      "titulo": "Mesma pergunta, respostas diferentes: por quê?",
+      "formato": "Reel do Bit",
+      "duracao": 89.9,
+      "status": "em-revisao",
+      "video": "midia/2026-11-28/bit-respostas.mp4",
+      "capa": "midia/2026-11-28/bit-respostas-capa.jpg",
+      "video_post": "midia/2026-11-28/bit-respostas-post.mp4"
+    },
+    {
+      "id": "bit-imagem",
+      "titulo": "Como a IA \"lê\" uma imagem?",
+      "formato": "Reel do Bit",
+      "duracao": 89.9,
+      "status": "em-revisao",
+      "video": "midia/2026-11-28/bit-imagem.mp4",
+      "capa": "midia/2026-11-28/bit-imagem-capa.jpg",
+      "video_post": "midia/2026-11-28/bit-imagem-post.mp4"
+    },
+    {
+      "id": "bit-dados",
+      "titulo": "O que a IA faz com os dados que eu mando?",
+      "formato": "Reel do Bit",
+      "duracao": 87.9,
+      "status": "em-revisao",
+      "video": "midia/2026-11-28/bit-dados.mp4",
+      "capa": "midia/2026-11-28/bit-dados-capa.jpg",
+      "video_post": "midia/2026-11-28/bit-dados-post.mp4"
+    },
+    {
+      "id": "bit-educada",
+      "titulo": "Por que a IA é tão educada (puxa-saco)?",
+      "formato": "Reel do Bit",
+      "duracao": 88.8,
+      "status": "em-revisao",
+      "video": "midia/2026-11-28/bit-educada.mp4",
+      "capa": "midia/2026-11-28/bit-educada-capa.jpg",
+      "video_post": "midia/2026-11-28/bit-educada-post.mp4"
+    },
+    {
+      "id": "bit-sentimentos",
+      "titulo": "A IA pode ter sentimentos?",
+      "formato": "Reel do Bit",
+      "duracao": 89.7,
+      "status": "em-revisao",
+      "video": "midia/2026-11-28/bit-sentimentos.mp4",
+      "capa": "midia/2026-11-28/bit-sentimentos-capa.jpg",
+      "video_post": "midia/2026-11-28/bit-sentimentos-post.mp4"
+    },
+    {
+      "id": "bit-emprego",
+      "titulo": "A IA vai roubar meu emprego?",
+      "formato": "Reel do Bit",
+      "duracao": 88.8,
+      "status": "em-revisao",
+      "video": "midia/2026-11-28/bit-emprego.mp4",
+      "capa": "midia/2026-11-28/bit-emprego-capa.jpg",
+      "video_post": "midia/2026-11-28/bit-emprego-post.mp4"
+    },
+    {
+      "id": "bit-recusa",
+      "titulo": "Por que a IA recusa alguns pedidos?",
+      "formato": "Reel do Bit",
+      "duracao": 83.3,
+      "status": "em-revisao",
+      "video": "midia/2026-11-28/bit-recusa.mp4",
+      "capa": "midia/2026-11-28/bit-recusa-capa.jpg",
+      "video_post": "midia/2026-11-28/bit-recusa-post.mp4"
+    },
+    {
+      "id": "bit-energia",
+      "titulo": "Quanta energia gasta uma pergunta pra IA?",
+      "formato": "Reel do Bit",
+      "duracao": 89.5,
+      "status": "em-revisao",
+      "video": "midia/2026-11-28/bit-energia.mp4",
+      "capa": "midia/2026-11-28/bit-energia-capa.jpg",
+      "video_post": "midia/2026-11-28/bit-energia-post.mp4"
+    },
+    {
+      "id": "bit-por-favor",
+      "titulo": "Por que falar \"por favor\" pra IA pode ajudar?",
+      "formato": "Reel do Bit",
+      "duracao": 90.3,
+      "status": "em-revisao",
+      "video": "midia/2026-11-28/bit-por-favor.mp4",
+      "capa": "midia/2026-11-28/bit-por-favor-capa.jpg",
+      "video_post": "midia/2026-11-28/bit-por-favor-post.mp4"
+    },
+    {
+      "id": "bit-foto-ia",
+      "titulo": "Como saber se uma foto ou vídeo é IA?",
+      "formato": "Reel do Bit",
+      "duracao": 90.4,
+      "status": "em-revisao",
+      "video": "midia/2026-11-28/bit-foto-ia.mp4",
+      "capa": "midia/2026-11-28/bit-foto-ia-capa.jpg",
+      "video_post": "midia/2026-11-28/bit-foto-ia-post.mp4"
+    },
+    {
+      "id": "bit-cria-imagem",
+      "titulo": "Como a IA cria uma imagem do zero?",
+      "formato": "Reel do Bit",
+      "duracao": 87.9,
+      "status": "em-revisao",
+      "video": "midia/2026-11-28/bit-cria-imagem.mp4",
+      "capa": "midia/2026-11-28/bit-cria-imagem-capa.jpg",
+      "video_post": "midia/2026-11-28/bit-cria-imagem-post.mp4"
+    },
+    {
+      "id": "bit-golpe-prompt",
+      "titulo": "A IA pode ser hackeada com uma frase? (golpe do prompt)",
+      "formato": "Reel do Bit",
+      "duracao": 89.1,
+      "status": "em-revisao",
+      "video": "midia/2026-11-28/bit-golpe-prompt.mp4",
+      "capa": "midia/2026-11-28/bit-golpe-prompt-capa.jpg",
+      "video_post": "midia/2026-11-28/bit-golpe-prompt-post.mp4"
+    },
+    {
+      "id": "bit-logistica",
+      "titulo": "Como a IA ajuda na logística da empresa (10 s)",
+      "formato": "Reel do Bit (curto)",
+      "duracao": 10.0,
+      "status": "em-revisao",
+      "video": "midia/2026-11-28/bit-logistica.mp4",
+      "capa": "midia/2026-11-28/bit-logistica-capa.jpg",
+      "video_post": "midia/2026-11-28/bit-logistica-post.mp4"
+    }
+  ],
+  "carrossel": {
+    "titulo": "O ChatGPT pode ganhar o poder de ligar por você",
+    "status": "em-revisao",
+    "horario": "11:00",
+    "legenda": "O ChatGPT pode ganhar o poder de ligar, mandar SMS e ler a sua tela no Android.\n\nAcharam no código do app pra Android seis funções novas: fazer ligações, ler e mandar SMS, ver contatos e histórico de chamadas, controlar a música e entender o que está aberto na tela.\n\nA OpenAI ainda não confirmou e não tem data pro Brasil. Mas o caminho é esse: o assistente do celular vai virar um agente que faz as coisas por você.\n\nA dica de hoje leva dois minutos. Abra Configurações, Apps, escolha o app de IA e veja as permissões. Deixe ligado só o que você usa de verdade.\n\nVocê deixaria a IA ligar no seu nome? Conta aqui nos comentários.\nSalva pra lembrar quando chegar e manda pra quem vive no celular.\n\n#inteligenciaartificial #chatgpt #android #dicasdecelular #macenatech",
+    "slides": [
+      "midia/2026-11-28/slide-1.jpg",
+      "midia/2026-11-28/slide-2.jpg",
+      "midia/2026-11-28/slide-3.jpg",
+      "midia/2026-11-28/slide-4.jpg",
+      "midia/2026-11-28/slide-5.jpg",
+      "midia/2026-11-28/slide-6.jpg",
+      "midia/2026-11-28/slide-7.jpg",
+      "midia/2026-11-28/slide-8.jpg"
+    ],
+    "slides_post": [
+      "midia/2026-11-28/slide-1-post.jpg",
+      "midia/2026-11-28/slide-2-post.jpg",
+      "midia/2026-11-28/slide-3-post.jpg",
+      "midia/2026-11-28/slide-4-post.jpg",
+      "midia/2026-11-28/slide-5-post.jpg",
+      "midia/2026-11-28/slide-6-post.jpg",
+      "midia/2026-11-28/slide-7-post.jpg",
+      "midia/2026-11-28/slide-8-post.jpg"
+    ]
+  }
 }
