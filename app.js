@@ -26,18 +26,19 @@
     inicio.setDate(1 - ((primeiro.getDay() + 6) % 7));
     const hoje = hojeISO();
     let html = "";
-    for (let i = 0; i < 42; i++) {
+    const offset = (primeiro.getDay() + 6) % 7, nDias = new Date(ano, mes + 1, 0).getDate();
+    const total = Math.ceil((offset + nDias) / 7) * 7;
+    for (let i = 0; i < total; i++) {
       const d = new Date(inicio); d.setDate(inicio.getDate() + i);
-      if (i >= 35 && d.getMonth() !== mes) break;
       const k = iso(d), info = indice[k];
       const cls = ["dia", d.getMonth() !== mes && "fora", k === hoje && "hoje", k === sel && "sel", !info && "vazio"].filter(Boolean).join(" ");
       let marcas = "";
       if (info) {
         if (info.reels.length) {
           const st = piorStatus(info.reels.map(r => r.status));
-          marcas += `<div class="mk"><i class="m reel"></i><span>${info.reels.length > 1 ? "reel ×" + info.reels.length : "reel"}</span><i class="st ${st}" title="${STATUS[st]||st}"></i></div>`;
+          marcas += `<div class="mk r"><i class="m reel"></i><span>${info.reels.length > 1 ? info.reels.length + " Reels" : "Reel"}</span><i class="st ${st}" title="${STATUS[st]||st}"></i></div>`;
         }
-        if (info.carrossel) marcas += `<div class="mk"><i class="m carr"></i><span>carr.</span><i class="st ${info.carrossel.status}" title="${STATUS[info.carrossel.status]||""}"></i></div>`;
+        if (info.carrossel) marcas += `<div class="mk c"><i class="m carr"></i><span>Carrossel</span><i class="st ${info.carrossel.status}" title="${STATUS[info.carrossel.status]||""}"></i></div>`;
       }
       html += `<button class="${cls}" data-d="${k}" ${info ? "" : 'tabindex="-1"'} aria-label="${d.getDate()} de ${MESES[d.getMonth()]}${info ? ": " + esc(info.titulo) : ""}">
         <span class="n">${d.getDate()}</span>${info ? `<span class="tt">${esc(info.titulo)}</span><div class="marcas">${marcas}</div>` : ""}</button>`;
@@ -65,7 +66,7 @@
       r.horario && `<span class="pill hot">postar ${esc(r.horario)}</span>`, r.formato && `<span class="pill">${esc(r.formato)}</span>`,
       r.postado_em && `<span class="pill">em ${esc(r.postado_em)}</span>`].filter(Boolean).join("");
     return `<div class="card" id="r-${esc(r.id)}">
-      <div class="sec-t"><span class="eye">${grande ? "// reel do dia" : "// vídeo"}</span></div>
+      <div class="sec-t"><span class="eye">${grande ? "Reel do dia" : "Vídeo"}</span></div>
       <div class="reel">
         ${r.video ? `<video src="${esc(r.video)}" ${r.capa ? `poster="${esc(r.capa)}"` : ""} controls playsinline preload="${grande ? "metadata" : "none"}"></video>` : (r.capa ? `<img src="${esc(r.capa)}" alt="">` : "")}
         <div class="txt">
@@ -86,17 +87,17 @@
     const princ = reels.filter(r => r.principal);
     const outros = reels.filter(r => !r.principal);
     let h = `<div class="card">
-      <div class="eye">// ${SEM_LONGO[dt.getDay()]}, ${dt.getDate()} de ${MESES[dt.getMonth()]}</div>
+      <div class="eye">${SEM_LONGO[dt.getDay()]}, ${dt.getDate()} de ${MESES[dt.getMonth()]}</div>
       <h2>${titulo(d)}</h2>
       ${d.resumo ? `<p class="lead">${esc(d.resumo)}</p>` : ""}
     </div>`;
-    if (d.tendencias && d.tendencias.length) h += `<div class="card"><div class="sec-t"><span class="eye">// tendências do dia</span></div><ol class="tr">${
+    if (d.tendencias && d.tendencias.length) h += `<div class="card"><div class="sec-t"><span class="eye">tendências do dia</span></div><ol class="tr">${
       d.tendencias.map(t => `<li><b>${esc(t.titulo)}</b>${t.angulo ? `<span class="ang">${esc(t.angulo)}</span>` : ""}${t.fonte || t.url ? `<span class="src">${t.url ? `<a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.fonte || "fonte")}</a>` : esc(t.fonte)}</span>` : ""}</li>`).join("")}</ol></div>`;
     princ.forEach(r => h += blocoReel(r, true));
     const c = d.carrossel;
     if (c) {
       const metas = [pill(c.status||"em-revisao"), c.slides && `<span class="pill">${c.slides.length} slides</span>`, c.horario && `<span class="pill hot">postar ${esc(c.horario)}</span>`, c.postado_em && `<span class="pill">em ${esc(c.postado_em)}</span>`].filter(Boolean).join("");
-      h += `<div class="card"><div class="sec-t"><span class="eye">// carrossel</span></div>
+      h += `<div class="card"><div class="sec-t"><span class="eye">carrossel</span></div>
         <h3 style="margin-bottom:10px">${esc(c.titulo)}</h3><div class="meta" style="margin-bottom:14px">${metas}</div>
         ${c.slides ? `<div class="slides">${c.slides.map((s, i) => `<img src="${esc(s)}" alt="Slide ${i+1}" loading="lazy" data-zoom>`).join("")}</div>` : ""}
         ${c.nota ? `<p class="lead" style="margin-top:10px">${esc(c.nota)}</p>` : ""}
@@ -104,13 +105,13 @@
         ${c.legenda ? `<div style="margin-top:14px">${copiavel(c.legenda, "legenda do carrossel")}</div>` : ""}
       </div>`;
     } else if (princ.length) {
-      h += `<div class="card"><span class="eye">// carrossel</span><p class="lead" style="margin-top:8px">Sem carrossel neste dia. Eles saem 2 a 3 vezes por semana.</p></div>`;
+      h += `<div class="card"><span class="eye">carrossel</span><p class="lead" style="margin-top:8px">Sem carrossel neste dia. Eles saem 2 a 3 vezes por semana.</p></div>`;
     }
-    if (outros.length) h += `<div class="card"><div class="sec-t"><span class="eye">// outros vídeos produzidos (${outros.length})</span></div><div class="outros">${
+    if (outros.length) h += `<div class="card"><div class="sec-t"><span class="eye">outros vídeos produzidos (${outros.length})</span></div><div class="outros">${
       outros.map(r => `<button class="outro" data-video="${esc(r.video||"")}"><img src="${esc(r.capa||"")}" alt="" loading="lazy"><span>${esc(r.titulo)}</span><span style="display:flex;align-items:center;gap:6px;color:var(--nevoa);font-size:11px"><i class="st ${r.status}"></i>${STATUS[r.status]||""}${r.duracao ? " · " + Math.round(r.duracao) + " s" : ""}</span></button>`).join("")}</div></div>`;
-    if (d.ideias && d.ideias.length) h += `<div class="card"><div class="sec-t"><span class="eye">// ideias com potencial</span></div><ol class="id">${
+    if (d.ideias && d.ideias.length) h += `<div class="card"><div class="sec-t"><span class="eye">ideias com potencial</span></div><ol class="id">${
       d.ideias.map(i => `<li><b>${esc(i.titulo)}</b>${i.texto ? `<br><span>${esc(i.texto)}</span>` : ""}</li>`).join("")}</ol></div>`;
-    if (d.notas) h += `<div class="card"><span class="eye">// notas</span><p class="lead" style="margin-top:8px">${esc(d.notas)}</p></div>`;
+    if (d.notas) h += `<div class="card"><span class="eye">notas</span><p class="lead" style="margin-top:8px">${esc(d.notas)}</p></div>`;
     return h;
   }
 
@@ -122,7 +123,7 @@
     if (location.hash !== "#" + k) history.replaceState(null, "", "#" + k);
     const det = $("#det");
     if (!indice[k]) {
-      det.innerHTML = `<div class="card vazio-det"><div class="eye">// ${SEM_LONGO[dt.getDay()]}, ${dt.getDate()} de ${MESES[dt.getMonth()]}</div><h2>Nada por aqui <span class="k">ainda</span></h2><p class="lead">A pauta chega todo dia por volta das 7h. Os dias com conteúdo têm as marcas laranja (Reel) e lilás (carrossel).</p></div>`;
+      det.innerHTML = `<div class="card vazio-det"><div class="eye">${SEM_LONGO[dt.getDay()]}, ${dt.getDate()} de ${MESES[dt.getMonth()]}</div><h2>Nada programado</h2><p class="lead">A pauta chega todo dia por volta das 7h. Os dias com conteúdo mostram as etiquetas de Reel e Carrossel.</p></div>`;
     } else {
       det.innerHTML = `<div class="card"><span class="eye">carregando…</span></div>`;
       try {
@@ -158,6 +159,6 @@
     const dt = parse(alvo); ano = dt.getFullYear(); mes = dt.getMonth();
     abrir(alvo, false);
     const m = (j.atualizado || "").match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d:\d\d)/);
-    if (m) $("#rod").textContent = `// atualizado em ${m[3]}/${m[2]}/${m[1]} às ${m[4]}`;
+    if (m) $("#rod").textContent = `Atualizado em ${m[3]}/${m[2]}/${m[1]} às ${m[4]}`;
   });
 })();
