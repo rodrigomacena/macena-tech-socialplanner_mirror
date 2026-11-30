@@ -7,32 +7,37 @@
 <meta name="theme-color" content="#1B1B1D">
 <title>Calendário macena.tech</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230C0817'/%3E%3Crect x='7' y='9' width='18' height='16' rx='3' fill='none' stroke='%23BFB0E8' stroke-width='2'/%3E%3Crect x='17' y='17' width='5' height='5' rx='1' fill='%23FF6B2C'/%3E%3C/svg%3E">
-<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.dataset.theme=t;if(localStorage.getItem("menu")==="recolhido")document.documentElement.classList.add("menu-recolhido")}catch(e){}</script>
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
 <div class="shell">
   <aside class="lat">
-    <div class="marca"><div class="logo">m</div><b>macena.tech</b></div>
-    <button class="novo" id="hoje"><span>＋</span> Ir para hoje</button>
+    <div class="marca"><div class="logo">m</div><b class="rot">macena.tech</b>
+      <button class="recolher" id="recolher" type="button" aria-label="Recolher menu" title="Recolher menu"><svg viewBox="0 0 16 16"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button></div>
+    <button class="novo" id="hoje" title="Ir para hoje"><span>＋</span><span class="rot">Ir para hoje</span></button>
     <nav class="menu">
-      <a class="ativo" href="#"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg>Calendário</a>
-      <a href="https://publish.buffer.com" target="_blank" rel="noopener"><svg viewBox="0 0 16 16"><path d="M8 1.8 14 5 8 8.2 2 5z"/><path d="m2 8 6 3.2L14 8M2 11l6 3.2 6-3.2"/></svg>Buffer ↗</a>
-      <a href="https://www.instagram.com/macena.tech/" target="_blank" rel="noopener"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="3.5"/><circle cx="8" cy="8" r="2.8"/></svg>Instagram ↗</a>
+      <a class="ativo" href="#" title="Calendário"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg><span class="rot">Calendário</span></a>
+      <a href="https://publish.buffer.com" target="_blank" rel="noopener" title="Abrir o Buffer"><svg viewBox="0 0 16 16"><path d="M8 1.8 14 5 8 8.2 2 5z"/><path d="m2 8 6 3.2L14 8M2 11l6 3.2 6-3.2"/></svg><span class="rot">Buffer ↗</span></a>
+      <a href="https://www.instagram.com/macena.tech/" target="_blank" rel="noopener" title="Abrir o Instagram"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="3.5"/><circle cx="8" cy="8" r="2.8"/></svg><span class="rot">Instagram ↗</span></a>
     </nav>
-    <div class="lat-t">Legenda</div>
-    <div class="legenda-cal">
+    <div class="lat-t rot">Pauta</div>
+    <div class="legenda-cal rot">
       <span><i class="m reel"></i>Reel</span>
       <span><i class="m carr"></i>Carrossel</span>
       <span><i class="st postado"></i>Postado</span>
       <span><i class="st pronto"></i>Aprovado</span>
-      <span><i class="st agendado"></i>Agendado</span>
       <span><i class="st em-revisao"></i>Em revisão</span>
-      <span><i class="bf">B</i>Enviado ao Buffer</span>
+    </div>
+    <div class="lat-t rot">Buffer</div>
+    <div class="legenda-cal rot">
+      <span><i class="lg ok">✓</i>Publicado</span>
+      <span><i class="lg ag">◷</i>Agendado</span>
+      <span><i class="lg ra">✎</i>Rascunho</span>
     </div>
     <div class="lat-pe">
-      <button class="cfg" id="config" type="button"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M3.4 12.6l1.3-1.3M11.3 4.7l1.3-1.3"/></svg>Configurações</button>
-      <div class="lat-bt"><button class="tema" id="tema" type="button">Tema claro</button><button class="tema" id="sair" type="button">Sair</button></div>
+      <button class="cfg" id="config" type="button" title="Configurações"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M3.4 12.6l1.3-1.3M11.3 4.7l1.3-1.3"/></svg><span class="rot">Configurações</span></button>
+      <div class="lat-bt rot"><button class="tema" id="tema" type="button">Tema claro</button><button class="tema" id="sair" type="button">Sair</button></div>
     </div>
   </aside>
 

@@ -138,6 +138,12 @@
       st(noBuffer, "o", "No Buffer", subBuf);
   }
 
+  // menu lateral recolhível (lembra a escolha neste navegador)
+  $("#recolher").onclick = () => {
+    const r = document.documentElement.classList.toggle("menu-recolhido");
+    $("#recolher").setAttribute("aria-label", r ? "Abrir menu" : "Recolher menu"); $("#recolher").title = r ? "Abrir menu" : "Recolher menu";
+    try { localStorage.setItem("menu", r ? "recolhido" : "aberto"); } catch (_) {}
+  };
   // saudação e tema
   (() => {
     const h = new Date().getHours();
