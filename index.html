@@ -57,9 +57,15 @@
             <button class="btn" id="prox" aria-label="Próximo mês">›</button>
           </div>
         </div>
-        <div class="cal" aria-label="Calendário">
-          <div class="semana" id="semana"></div>
-          <div class="dias" id="dias"></div>
+        <div class="cal-t"><b>Pauta sugerida</b><small>Arraste um Reel ou carrossel até o calendário do Buffer</small></div>
+        <div class="cal cal-p" aria-label="Calendário da pauta sugerida">
+          <div class="semana"></div>
+          <div class="dias" id="diasP"></div>
+        </div>
+        <div class="cal-t"><b>Buffer</b><small id="bufResumo"></small></div>
+        <div class="cal cal-b" aria-label="Calendário do Buffer">
+          <div class="semana"></div>
+          <div class="dias" id="diasB"></div>
         </div>
       </section>
       <section class="det" id="det" aria-live="polite"></section>

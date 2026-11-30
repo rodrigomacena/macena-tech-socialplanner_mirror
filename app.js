@@ -69,7 +69,7 @@
   }
   const fmtData = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString("pt-BR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"}).replace(",", " às"); };
 
-  $("#semana").innerHTML = SEM.map(s => `<div>${s}</div>`).join("");
+  document.querySelectorAll(".semana").forEach(el => el.innerHTML = SEM.map(s => `<div>${s.slice(0, 1).toUpperCase()}${s.slice(1, 3)}</div>`).join(""));
 
   function piorStatus(lista) {
     const ordem = ["rascunho","em-revisao","agendado","pronto","postado"];
@@ -83,7 +83,7 @@
     const inicio = new Date(primeiro);
     inicio.setDate(1 - ((primeiro.getDay() + 6) % 7));
     const hoje = hojeISO();
-    let html = "";
+    let html = "", htmlB = "";
     const offset = (primeiro.getDay() + 6) % 7, nDias = new Date(ano, mes + 1, 0).getDate();
     const total = Math.ceil((offset + nDias) / 7) * 7;
     for (let i = 0; i < total; i++) {
@@ -91,27 +91,30 @@
       const k = iso(d), info = indice[k];
       const bps = postsDoDia(k);
       const cls = ["dia", d.getMonth() !== mes && "fora", k === hoje && "hoje", k === sel && "sel", !info && !bps.length && "vazio"].filter(Boolean).join(" ");
-      // metade de cima: o que a pauta recomenda; metade de baixo: o que está no Buffer
+      // calendário de cima: pauta sugerida
       let rec = "", extras = 0;
       if (info) {
         extras = info.reels.filter(r => !r.principal).length;
         const linha = (tipo, rot, chave, st, envio) => {
           const p = chave && ligacao.porChave[chave];
-          return `<div class="it ${tipo}${p ? " feito" : ""}"${envio ? ` draggable="true" data-arrasta="${esc(chave)}" title="Arraste para a metade escura de um dia para agendar no Buffer"` : ""}><span>${rot}</span>${p ? '<i class="ok" title="Já está no Buffer">✓</i>' : `<i class="st ${st}" title="${STATUS[st] || st}"></i>`}</div>`;
+          return `<div class="it ${tipo}${p ? " feito" : ""}"${envio ? ` draggable="true" data-arrasta="${esc(chave)}" title="Arraste até um dia do calendário do Buffer para agendar"` : ""}><span>${rot}</span>${p ? '<i class="ok" title="Já está no Buffer">✓</i>' : `<i class="st ${st}" title="${STATUS[st] || st}"></i>`}</div>`;
         };
         info.reels.filter(r => r.principal).forEach(r => rec += linha("r", "Reel", chaveB(k, r.id), r.status, r.envio));
-        if (info.carrossel) rec += linha("c", "Carrossel", chaveB(k, "carrossel"), info.carrossel.status, info.carrossel.envio);
+        if (info.carrossel) rec += linha("c", "Carr.", chaveB(k, "carrossel"), info.carrossel.status, info.carrossel.envio);
       }
-      const lin = bp => { const tipo = ligacao.porPost[bp.id]; return `<div class="bl ${tipo === "Carrossel" ? "c" : tipo ? "r" : "o"}" title="${tipo || "Post fora da pauta"} · ${esc((bp.texto || "").split("\n")[0])}">${selo(bp, true)}<span>${tipo || "Post"}</span></div>`; };
-      const cabe = bps.length > 3 ? 2 : 3;
-      const buf = bps.length ? bps.slice(0, cabe).map(lin).join("") + (bps.length > cabe ? `<div class="bl mais">+${bps.length - cabe} no Buffer</div>` : "")
-        : `<div class="bl vazio-b">Buffer</div>`;
-      const dentro = d.getMonth() === mes;
-      html += `<div class="${cls}" role="button" data-d="${k}" tabindex="${info || bps.length ? 0 : -1}" aria-label="${d.getDate()} de ${MESES[d.getMonth()]}${info ? ": " + esc(info.titulo) : ""}">
-        <div class="rec"><div class="cab"><span class="n">${d.getDate()}</span>${info ? `<span class="tt" title="${esc(info.titulo)}">${esc(info.titulo)}</span>` : ""}${extras ? `<span class="ex" title="${extras} vídeos extras">+${extras}</span>` : ""}</div>${rec}</div>
-        <div class="buf">${dentro ? buf : ""}</div></div>`;
+      const aria = `${d.getDate()} de ${MESES[d.getMonth()]}`;
+      html += `<div class="${cls.replace(" vazio", info ? "" : " vazio")}" role="button" data-d="${k}" tabindex="${info ? 0 : -1}" aria-label="${aria}${info ? ": " + esc(info.titulo) : ""}" ${info ? `title="${esc(info.titulo)}"` : ""}>
+        <div class="cab"><span class="n">${d.getDate()}</span>${extras ? `<span class="ex" title="${extras} vídeos extras">+${extras}</span>` : ""}</div>${rec}</div>`;
+      // calendário de baixo: Buffer
+      const lin = bp => { const tipo = ligacao.porPost[bp.id]; return `<div class="bl ${tipo === "Carrossel" ? "c" : tipo ? "r" : "o"}" title="${tipo || "Post fora da pauta"} · ${esc((bp.texto || "").split("\n")[0])}">${selo(bp, true)}</div>`; };
+      const cabe = bps.length > 2 ? 1 : 2;
+      const buf = bps.slice(0, cabe).map(lin).join("") + (bps.length > cabe ? `<div class="bl mais">+${bps.length - cabe}</div>` : "");
+      const clsB = ["dia", d.getMonth() !== mes && "fora", k === hoje && "hoje", k === sel && "sel", !bps.length && !info && "vazio", k < hoje && "passado"].filter(Boolean).join(" ");
+      htmlB += `<div class="${clsB}" role="button" data-d="${k}" tabindex="${bps.length || info ? 0 : -1}" aria-label="${aria}: ${bps.length} no Buffer">
+        <div class="cab"><span class="n">${d.getDate()}</span></div>${buf}</div>`;
     }
-    $("#dias").innerHTML = html;
+    $("#diasP").innerHTML = html;
+    $("#diasB").innerHTML = htmlB;
     desenharStats();
     if (!semBuscar) {
       const mm = `${ano}-${String(mes + 1).padStart(2, "0")}`;
@@ -130,6 +133,7 @@
     const noBuffer = bm ? bm.length : Object.keys(estadoBuffer).filter(k => k.startsWith(pref)).length;
     const pl = (n, s, p) => `${n} ${n === 1 ? s : p}`;
     const subBuf = bm ? `${pl(bm.filter(p => p.status === "scheduled").length, "agendado", "agendados")} · ${pl(bm.filter(p => p.status === "sent").length, "publicado", "publicados")}` : (postsBufErro[pref.slice(0, 7)] && postsBufErro[pref.slice(0, 7)] !== "carregando" ? "não consegui ler o Buffer" : "lendo o Buffer…");
+    $("#bufResumo").textContent = subBuf;
     const st = (n, cls, t, sub) => `<div class="stat"><div class="num ${cls}">${n}</div><div style="min-width:0"><b>${t}</b><small>${sub}</small></div></div>`;
     $("#stats").innerHTML =
       st(dias.length, "m", "Dias com pauta", `em ${MESES[mes]}`) +
@@ -161,29 +165,29 @@
     };
   })();
 
-  $("#dias").addEventListener("click", e => {
+  $(".bloco-cal").addEventListener("click", e => {
     const b = e.target.closest(".dia"); if (!b || b.classList.contains("vazio")) return;
     abrir(b.dataset.d, true);
   });
-  $("#dias").addEventListener("keydown", e => {
+  $(".bloco-cal").addEventListener("keydown", e => {
     if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("dia")) { e.preventDefault(); e.target.click(); }
   });
   // arrastar um Reel/carrossel até um dia abre o envio ao Buffer já com aquela data
   let arrastando = null;
-  $("#dias").addEventListener("dragstart", e => {
+  $(".bloco-cal").addEventListener("dragstart", e => {
     const it = e.target.closest("[data-arrasta]"); if (!it) return;
     arrastando = it.dataset.arrasta; e.dataTransfer.effectAllowed = "copy"; e.dataTransfer.setData("text/plain", arrastando);
     document.body.classList.add("arrastando");
   });
-  $("#dias").addEventListener("dragend", () => { arrastando = null; document.body.classList.remove("arrastando"); document.querySelectorAll(".dia.alvo").forEach(x => x.classList.remove("alvo")); });
-  $("#dias").addEventListener("dragover", e => {
-    const c = e.target.closest(".dia"); if (!arrastando || !c || !c.querySelector(".buf")) return;
+  $(".bloco-cal").addEventListener("dragend", () => { arrastando = null; document.body.classList.remove("arrastando"); document.querySelectorAll(".dia.alvo").forEach(x => x.classList.remove("alvo")); });
+  $(".bloco-cal").addEventListener("dragover", e => {
+    const c = e.target.closest("#diasB .dia"); if (!arrastando || !c || c.classList.contains("fora")) return;
     if (c.dataset.d < hojeISO()) return; // dia que já passou não recebe
     e.preventDefault(); e.dataTransfer.dropEffect = "copy";
     document.querySelectorAll(".dia.alvo").forEach(x => x !== c && x.classList.remove("alvo")); c.classList.add("alvo");
   });
-  $("#dias").addEventListener("drop", e => {
-    const c = e.target.closest(".dia"); if (!arrastando || !c || c.dataset.d < hojeISO()) return;
+  $(".bloco-cal").addEventListener("drop", e => {
+    const c = e.target.closest("#diasB .dia"); if (!arrastando || !c || c.dataset.d < hojeISO()) return;
     e.preventDefault(); const chave = arrastando, alvo = c.dataset.d;
     c.classList.remove("alvo"); abrirEnvio(chave, alvo);
   });

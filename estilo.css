@@ -388,3 +388,43 @@ body.arrastando .dia:not(.fora) .buf{box-shadow:inset 0 0 0 1px var(--linha2)}
 .menu-recolhido .menu a,.menu-recolhido .cfg{justify-content:center;padding:9px;width:auto}
 .menu-recolhido .lat-pe{align-items:center}
 @media (max-width:820px){.recolher{display:none}.menu-recolhido .shell{grid-template-columns:minmax(0,1fr)}.menu-recolhido .lat .rot{display:revert!important}}
+
+/* ===== Dois calendários compactos empilhados à esquerda (pauta em cima, Buffer embaixo); conteúdo do dia à direita ===== */
+.grade-wrap{grid-template-columns:minmax(380px,480px) minmax(0,1fr)!important}
+.bloco-cal{display:flex;flex-direction:column;gap:8px}
+.det{padding-top:38px}
+.cal-t{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:6px}
+.cal-t b{font:600 12.5px var(--f)}
+.cal-t small{font:500 11px var(--f);color:var(--txt3);text-align:right}
+.cal .semana div{padding:6px 7px;font-size:10.5px}
+.cal .dias{gap:1px}
+.cal .dia{display:flex!important;flex-direction:column;gap:2px;height:62px;padding:5px 6px!important;overflow:hidden}
+.cal .dia .cab{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:0}
+.cal .dia .cab .n{width:18px;height:18px;font-size:11px}
+.cal .dia .cab .ex{font-size:9.5px}
+.cal .it{font-size:10.5px;gap:4px;padding:0}
+.cal .it::before{width:5px;height:5px}
+.cal .it .st{width:5px;height:5px}
+.cal .it .ok{font-size:9.5px}
+.cal .it[draggable=true]{margin:0 -3px;padding:0 3px}
+.cal-b .dia{background:var(--buf-bg)}
+.cal-b .dia.fora,.cal-b .dia.passado.vazio{background:var(--sup2)}
+.cal-b .dia.sel,.cal-p .dia.sel{box-shadow:inset 0 0 0 1.5px var(--marca)}
+.cal-b .bl{font-size:10.5px;gap:4px;padding:0}
+.cal-b .bl::before{width:5px;height:5px}
+.cal-b .selo{font-size:10.5px}
+.cal-b .bl.mais{font-size:10px}
+.cal-b .dia.alvo{background:var(--marca-bg)!important;box-shadow:inset 0 0 0 2px var(--marca)!important}
+body.arrastando .cal-b .dia:not(.fora):not(.passado){box-shadow:inset 0 0 0 1px var(--buf-linha)}
+.cal-b{border-color:var(--buf-linha)}
+@media (max-width:1100px){.grade-wrap{grid-template-columns:minmax(0,1fr)!important}.det{padding-top:0}}
+@media (max-width:600px){
+  .cal .dia{height:54px;padding:3px!important}
+  .cal .it span,.cal-b .bl span{display:none}
+  .cal-b .selo{font-size:9px}
+  .cal-t small{display:none}
+}
+.cal .dia{height:50px;padding:4px 5px!important;gap:1px}
+.cal .dia .cab .n{width:16px;height:16px;font-size:10.5px}
+.cal-b .dia:not(.fora):not(.passado){background:var(--buf-bg)}
+.cal-t{margin-top:2px}
