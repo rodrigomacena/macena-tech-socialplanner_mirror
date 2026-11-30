@@ -7,6 +7,7 @@
 //   KV_REST_API_URL / KV_REST_API_TOKEN (ou UPSTASH_REDIS_REST_URL / _TOKEN): armazenamento Upstash Redis,
 //   criado em Vercel > Storage > Upstash Redis. Guarda o que já foi enviado.
 const CANAL_PADRAO = "6b0888d78541f09ecbb4fb8d";
+const ORG_PADRAO = "6b08880fe4c871a0944f584e";
 const CHAVE_ESTADO = "macena:buffer";
 const CHAVE_CONFIG = "macena:config";
 const crypto = require("crypto");
@@ -110,6 +111,60 @@ async function testarChave(k) {
   } catch (e) { return null; } // sem rede para testar: salva assim mesmo
 }
 
+// ---- posts do Buffer para o calendário ----
+const Q_POSTS = (comAssets, comStatus, comData, v) => `query {
+  posts(first: 100${v.after ? ", after: " + JSON.stringify(v.after) : ""}, input: { organizationId: ${JSON.stringify(v.org)}, filter: { channelIds: [${JSON.stringify(v.canal)}]${comStatus ? ", status: [draft, needs_approval, scheduled, sending, sent, error]" : ""}${comData ? `, dueAt: { start: ${JSON.stringify(v.ini)}, end: ${JSON.stringify(v.fim)} }` : ""} }, sort: [{ field: dueAt, direction: desc }] }) {
+    edges { node { id status text dueAt sentAt createdAt shareMode ${comAssets ? "error { message } assets { thumbnail }" : ""} } }
+    pageInfo { hasNextPage endCursor }
+  }
+}`;
+async function gql(chave, query, variables) {
+  const r = await fetch("https://api.buffer.com", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${chave}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ query, variables }),
+  });
+  const txt = await r.text();
+  let j; try { j = JSON.parse(txt); } catch (_) { throw new Error(`Buffer respondeu ${r.status}`); }
+  if (j.errors && j.errors.length) { const e = new Error(j.errors.map((x) => x.message).join("; ")); e.gql = true; throw e; }
+  return j.data;
+}
+async function postsDoMes(chave, mes) {
+  const [a, m] = mes.split("-").map(Number);
+  const ini = new Date(Date.UTC(a, m - 1, 1) - 86400000).toISOString(), fim = new Date(Date.UTC(a, m, 1) + 86400000).toISOString();
+  const canal = process.env.BUFFER_CHANNEL_ID || CANAL_PADRAO;
+  // tenta a consulta completa e, se o Buffer recusar algum campo, cai para versões mais simples
+  const variantes = [[1, 1, 1], [0, 1, 1], [1, 0, 1], [0, 0, 1], [1, 1, 0], [0, 0, 0]];
+  let ultimoErro;
+  for (const [ca, cs, cd] of variantes) {
+    try {
+      const out = []; let after = null;
+      for (let pag = 0; pag < 5; pag++) {
+        const d = await gql(chave, Q_POSTS(ca, cs, cd, { org: await orgId(chave), canal, after, ini, fim }));
+        const ps = d.posts;
+        for (const e of ps.edges) out.push(e.node);
+        const ultima = ps.edges.length && ps.edges[ps.edges.length - 1].node;
+        const quando = ultima && (ultima.dueAt || ultima.sentAt || ultima.createdAt);
+        if (!ps.pageInfo.hasNextPage || (!cd && quando && quando < ini)) break;
+        after = ps.pageInfo.endCursor;
+      }
+      return out.filter((p) => { const q = p.dueAt || p.sentAt || p.createdAt; return q && q >= ini && q < fim; }).map((p) => ({
+        id: p.id, status: p.status, texto: (p.text || "").slice(0, 400), dueAt: p.dueAt, sentAt: p.sentAt, createdAt: p.createdAt,
+        modo: p.shareMode, erro: p.error && p.error.message, thumb: (p.assets || []).map((x) => x && x.thumbnail).find(Boolean) || null,
+      }));
+    } catch (e) { ultimoErro = e; if (!e.gql) break; }
+  }
+  throw ultimoErro;
+}
+let _org = null;
+async function orgId(chave) {
+  if (process.env.BUFFER_ORG_ID) return process.env.BUFFER_ORG_ID;
+  if (_org) return _org;
+  try { const d = await gql(chave, "query { account { organizations { id } } }"); _org = d.account.organizations[0].id; }
+  catch (_) { _org = ORG_PADRAO; }
+  return _org;
+}
+
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   try {
@@ -150,6 +205,20 @@ module.exports = async (req, res) => {
     const usuarioLogado = lerSessao(req);
     if (!usuarioLogado) return res.status(401).json({ ok: false, erro: "Sua sessão expirou. Entre de novo.", login: true });
 
+    const mesPosts = req.method === "GET" && new URL(req.url || "/", "http://x").searchParams.get("posts");
+    if (mesPosts) {
+      if (!/^\d{4}-\d{2}$/.test(mesPosts)) return res.status(400).json({ ok: false, erro: "Mês inválido" });
+      const k = chaveBuffer(cfg);
+      if (!chaveValida(k)) return res.status(200).json({ ok: false, erro: "Chave do Buffer não configurada" });
+      const ck = "macena:bufposts:" + mesPosts;
+      const emCache = await kv(["GET", ck]).catch(() => null);
+      if (emCache) return res.status(200).json({ ok: true, posts: JSON.parse(emCache), cache: true });
+      try {
+        const posts = await postsDoMes(k, mesPosts);
+        await kv(["SET", ck, JSON.stringify(posts), "EX", "90"]).catch(() => null);
+        return res.status(200).json({ ok: true, posts });
+      } catch (e) { return res.status(200).json({ ok: false, erro: "Buffer: " + e.message }); }
+    }
     if (req.method === "GET") {
       const estado = await lerEstado();
       const k = chaveBuffer(cfg);
@@ -247,6 +316,7 @@ module.exports = async (req, res) => {
     };
     let salvo = false;
     try { if (await kv(["HSET", CHAVE_ESTADO, b.chave, JSON.stringify(registro)]) !== null) salvo = true; } catch (_) {}
+    try { const dd = new Date(registro.dueAt || Date.now()); await kv(["DEL", "macena:bufposts:" + dd.toISOString().slice(0, 7), "macena:bufposts:" + String(b.chave).slice(0, 7)]); } catch (_) {}
     return res.status(200).json({ ok: true, registro, salvo });
   } catch (e) {
     return res.status(500).json({ ok: false, erro: String(e && e.message || e) });

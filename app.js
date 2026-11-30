@@ -12,6 +12,26 @@
   let indice = {}, ano, mes, sel;
   const cache = {};
   let estadoBuffer = {}, bufferInfo = {};
+  // posts que já estão no Buffer (agendados, publicados, rascunhos), por mês "AAAA-MM"
+  const postsBuf = {}, postsBufErro = {};
+  const BST = {draft: ["rascunho", "Rascunho"], needs_approval: ["em-revisao", "Aguardando aprovação"], scheduled: ["agendado", "Agendado"],
+    sending: ["agendado", "Enviando"], sent: ["postado", "Publicado"], error: ["erro", "Erro"]};
+  const quandoPost = p => new Date(p.sentAt || p.dueAt || p.createdAt);
+  const horaPost = p => { const d = quandoPost(p); return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+  const postsDoDia = k => (postsBuf[k.slice(0, 7)] || []).filter(p => iso(quandoPost(p)) === k).sort((a, b) => quandoPost(a) - quandoPost(b));
+  async function carregarPostsBuf(chaveMes, forcar) {
+    if (!forcar && (postsBuf[chaveMes] || postsBufErro[chaveMes] === "carregando")) return;
+    postsBufErro[chaveMes] = "carregando";
+    try {
+      const r = await fetch(`api/buffer?posts=${chaveMes}`, {cache: "no-store"});
+      if (r.status === 401) return irLogin();
+      const j = await r.json();
+      if (j.ok) { postsBuf[chaveMes] = j.posts; delete postsBufErro[chaveMes]; } else postsBufErro[chaveMes] = j.erro || "erro";
+    } catch (e) { postsBufErro[chaveMes] = "Falha de conexão"; }
+    // o mês visível pode incluir dias do mês vizinho
+    desenharMes(true);
+    if (sel && sel.startsWith(chaveMes)) pintarDetalhe();
+  }
   const chaveB = (data, id) => `${data}:${id}`;
   const fmtData = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString("pt-BR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"}).replace(",", " às"); };
 
@@ -22,7 +42,7 @@
     return lista.reduce((a, s) => ordem.indexOf(s) < ordem.indexOf(a) ? s : a, "postado");
   }
 
-  function desenharMes() {
+  function desenharMes(semBuscar) {
     $("#mes").textContent = `${MESES[mes]} ${ano}`;
     const primeiro = new Date(ano, mes, 1);
     const inicio = new Date(primeiro);
@@ -34,7 +54,8 @@
     for (let i = 0; i < total; i++) {
       const d = new Date(inicio); d.setDate(inicio.getDate() + i);
       const k = iso(d), info = indice[k];
-      const cls = ["dia", d.getMonth() !== mes && "fora", k === hoje && "hoje", k === sel && "sel", !info && "vazio"].filter(Boolean).join(" ");
+      const bps = postsDoDia(k);
+      const cls = ["dia", d.getMonth() !== mes && "fora", k === hoje && "hoje", k === sel && "sel", !info && !bps.length && "vazio"].filter(Boolean).join(" ");
       let marcas = "";
       if (info) {
         if (info.reels.length) {
@@ -43,12 +64,17 @@
         }
         if (info.carrossel) marcas += `<div class="mk c"><i class="m carr"></i><span>Carrossel</span><i class="st ${info.carrossel.status}" title="${STATUS[info.carrossel.status]||""}"></i></div>`;
       }
-      const noBuffer = Object.keys(estadoBuffer).some(x => x.startsWith(k + ":"));
-      html += `<button class="${cls}" data-d="${k}" ${info ? "" : 'tabindex="-1"'} aria-label="${d.getDate()} de ${MESES[d.getMonth()]}${info ? ": " + esc(info.titulo) : ""}">
-        <span class="topo-dia"><span class="n">${d.getDate()}</span>${noBuffer ? '<span class="bf" title="Já enviado ao Buffer">Buffer</span>' : ""}</span>${info ? `<span class="tt">${esc(info.titulo)}</span><div class="marcas">${marcas}</div>` : ""}</button>`;
+      const noBuffer = bps.length || Object.keys(estadoBuffer).some(x => x.startsWith(k + ":"));
+      const bufHtml = bps.slice(0, 2).map(p => `<div class="mk b" title="Buffer: ${(BST[p.status] || [])[1] || p.status}"><i class="st ${(BST[p.status] || ["rascunho"])[0]}"></i><span>${horaPost(p)} · ${esc((p.texto || "Post").split("\n")[0])}</span></div>`).join("") + (bps.length > 2 ? `<div class="mk b"><span>+${bps.length - 2} no Buffer</span></div>` : "");
+      html += `<button class="${cls}" data-d="${k}" ${info || bps.length ? "" : 'tabindex="-1"'} aria-label="${d.getDate()} de ${MESES[d.getMonth()]}${info ? ": " + esc(info.titulo) : ""}">
+        <span class="topo-dia"><span class="n">${d.getDate()}</span>${noBuffer ? '<span class="bf" title="Já enviado ao Buffer">Buffer</span>' : ""}</span>${info ? `<span class="tt">${esc(info.titulo)}</span>` : ""}${info || bufHtml ? `<div class="marcas">${marcas}${bufHtml}</div>` : ""}</button>`;
     }
     $("#dias").innerHTML = html;
     desenharStats();
+    if (!semBuscar) {
+      const mm = `${ano}-${String(mes + 1).padStart(2, "0")}`;
+      carregarPostsBuf(mm);
+    }
   }
 
   function desenharStats() {
@@ -58,14 +84,16 @@
     const carr = dias.filter(d => d.carrossel).map(d => d.carrossel);
     const postados = [...reels, ...carr].filter(x => x.status === "postado").length;
     const revisar = [...reels, ...carr].filter(x => x.status === "em-revisao" || x.status === "rascunho").length;
-    const noBuffer = Object.keys(estadoBuffer).filter(k => k.startsWith(pref)).length;
+    const bm = postsBuf[pref.slice(0, 7)];
+    const noBuffer = bm ? bm.length : Object.keys(estadoBuffer).filter(k => k.startsWith(pref)).length;
+    const subBuf = bm ? `${pl(bm.filter(p => p.status === "scheduled").length, "agendado", "agendados")} · ${pl(bm.filter(p => p.status === "sent").length, "publicado", "publicados")}` : (postsBufErro[pref.slice(0, 7)] && postsBufErro[pref.slice(0, 7)] !== "carregando" ? "não consegui ler o Buffer" : "lendo o Buffer…");
     const pl = (n, s, p) => `${n} ${n === 1 ? s : p}`;
     const st = (n, cls, t, sub) => `<div class="stat"><div class="num ${cls}">${n}</div><div style="min-width:0"><b>${t}</b><small>${sub}</small></div></div>`;
     $("#stats").innerHTML =
       st(dias.length, "m", "Dias com pauta", `em ${MESES[mes]}`) +
       st(reels.length, "r", "Reels", pl(reels.filter(r => r.principal).length, "do dia", "do dia") + ` · ${reels.filter(r => !r.principal).length} extras`) +
       st(carr.length, "c", "Carrosséis", pl(postados, "post publicado", "posts publicados")) +
-      st(noBuffer, "o", "No Buffer", revisar ? pl(revisar, "item em revisão", "itens em revisão") : "nada pendente de revisão");
+      st(noBuffer, "o", "No Buffer", subBuf);
   }
 
   // saudação e tema
@@ -305,10 +333,35 @@
       estadoBuffer[f.dataset.chave] = j.registro;
       if (!j.salvo) alert("Enviado ao Buffer, mas o banco do painel não está conectado: a marcação de enviado não vai ficar salva.");
       fecharModal();
-      desenharMes(); if (cache[sel]) $("#det").innerHTML = render(cache[sel]);
+      desenharMes(true); setTimeout(() => carregarPostsBuf(sel.slice(0, 7), true), 1500); pintarDetalhe();
     } catch (err) { erro("Falha de conexão: " + err.message); }
   });
 
+  function cartaoBuffer(k) {
+    const ps = postsDoDia(k), erro = postsBufErro[k.slice(0, 7)];
+    if (!ps.length && !(erro && erro !== "carregando")) return "";
+    const itens = ps.map(p => {
+      const [cls, rot] = BST[p.status] || ["rascunho", p.status];
+      return `<li><div class="bp-thumb">${p.thumb ? `<img src="${esc(p.thumb)}" alt="" loading="lazy">` : ""}</div>
+        <div class="bp-txt"><div class="meta"><span class="pill ${cls}">${rot}</span><span class="pill">${p.status === "sent" ? "publicado às" : "às"} ${horaPost(p)}</span></div>
+        <p>${esc(p.texto || "(sem legenda)")}</p>${p.erro ? `<p class="bp-erro">${esc(p.erro)}</p>` : ""}</div></li>`;
+    }).join("");
+    return `<div class="card"><div class="sec-t"><span class="eye">no Buffer (${ps.length})</span><a href="https://publish.buffer.com" target="_blank" rel="noopener">Abrir o Buffer ↗</a></div>
+      ${ps.length ? `<ul class="bp">${itens}</ul>` : `<p class="lead">Não consegui ler os posts do Buffer: ${esc(erro)}</p>`}</div>`;
+  }
+  function pintarDetalhe() {
+    const k = sel; if (!k) return;
+    const dt = parse(k);
+    let h = cache[k] ? render(cache[k]) : `<div class="card vazio-det"><div class="eye">${SEM_LONGO[dt.getDay()]}, ${dt.getDate()} de ${MESES[dt.getMonth()]}</div><h2>${postsDoDia(k).length ? "Só posts do Buffer" : "Nada programado"}</h2><p class="lead">A pauta chega todo dia por volta das 7h. Os dias com conteúdo mostram as etiquetas de Reel e Carrossel.</p></div>`;
+    const cb = cartaoBuffer(k);
+    if (cb) h = cache[k] ? insereDepoisDoTopo(h, cb) : h + cb;
+    $("#det").innerHTML = h;
+  }
+  // o cartão do Buffer entra logo depois do cartão de título do dia
+  function insereDepoisDoTopo(h, cb) {
+    const i = h.indexOf('<div class="card">', 10);
+    return i > 0 ? h.slice(0, i) + cb + h.slice(i) : h + cb;
+  }
   async function abrir(k, rolar) {
     sel = k;
     const dt = parse(k);
@@ -316,15 +369,12 @@
     desenharMes();
     if (location.hash !== "#" + k) history.replaceState(null, "", "#" + k);
     const det = $("#det");
-    if (!indice[k]) {
-      det.innerHTML = `<div class="card vazio-det"><div class="eye">${SEM_LONGO[dt.getDay()]}, ${dt.getDate()} de ${MESES[dt.getMonth()]}</div><h2>Nada programado</h2><p class="lead">A pauta chega todo dia por volta das 7h. Os dias com conteúdo mostram as etiquetas de Reel e Carrossel.</p></div>`;
-    } else {
+    if (indice[k] && !cache[k]) {
       det.innerHTML = `<div class="card"><span class="eye">carregando…</span></div>`;
-      try {
-        cache[k] = cache[k] || await (await fetch(`dias/${k}.json`, {cache: "no-cache"})).json();
-        if (sel === k) det.innerHTML = render(cache[k]);
-      } catch (e) { det.innerHTML = `<div class="card"><p class="lead">Não consegui abrir este dia.</p></div>`; }
+      try { cache[k] = await (await fetch(`dias/${k}.json`, {cache: "no-cache"})).json(); }
+      catch (e) { if (sel === k) det.innerHTML = `<div class="card"><p class="lead">Não consegui abrir este dia.</p></div>`; return; }
     }
+    if (sel === k) pintarDetalhe();
     if (rolar && window.innerWidth <= 1100) det.scrollIntoView({behavior: "smooth", block: "start"});
   }
 
@@ -347,7 +397,7 @@
     if (dm) {
       if (!confirm("Desmarcar como enviado? Isso não apaga o post no Buffer.")) return;
       const {r} = await postar({acao: "desmarcar", chave: dm.dataset.bfDesmarcar});
-      if (r.ok) { delete estadoBuffer[dm.dataset.bfDesmarcar]; desenharMes(); $("#det").innerHTML = render(cache[sel]); } else if (r.status !== 401) alert("Não consegui desmarcar.");
+      if (r.ok) { delete estadoBuffer[dm.dataset.bfDesmarcar]; desenharMes(); pintarDetalhe(); } else if (r.status !== 401) alert("Não consegui desmarcar.");
       return;
     }
     const o = e.target.closest(".outro");

@@ -266,3 +266,18 @@ body.travado{overflow:hidden}
 .login-caixa input:focus{outline:2px solid var(--marca-bg);border-color:var(--marca)}
 .login-caixa .btn-prim{align-self:stretch;height:38px}
 .login-caixa .bf-msg:empty{display:none}
+
+/* posts vindos do Buffer */
+.dia .mk.b{background:var(--sup2);color:var(--txt2);border:1px solid var(--linha);font-weight:500}
+.dia .mk.b .st{margin:0;width:6px;height:6px}
+.st.erro{background:var(--erro)}
+.pill.erro{background:rgba(255,122,110,.14);color:var(--erro);border-color:transparent}
+.bp{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.bp li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;padding:11px 0;border-top:1px solid var(--linha)}
+.bp li:first-child{border-top:0;padding-top:0}
+.bp-thumb{width:56px;aspect-ratio:9/16;border-radius:6px;background:var(--sup2);border:1px solid var(--linha);overflow:hidden}
+.bp-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.bp-txt{min-width:0;display:flex;flex-direction:column;gap:6px}
+.bp-txt p{margin:0;color:var(--txt2);font-size:12.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.bp-txt .bp-erro{color:var(--erro)}
+@media (max-width:600px){.dia .mk.b{border:0}}
