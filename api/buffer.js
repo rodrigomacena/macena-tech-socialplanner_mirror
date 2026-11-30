@@ -149,8 +149,9 @@ async function postsDoMes(chave, mes) {
         after = ps.pageInfo.endCursor;
       }
       return out.filter((p) => { const q = p.dueAt || p.sentAt || p.createdAt; return q && q >= ini && q < fim; }).map((p) => ({
-        id: p.id, status: p.status, texto: (p.text || "").slice(0, 400), dueAt: p.dueAt, sentAt: p.sentAt, createdAt: p.createdAt,
+        id: p.id, status: p.status, texto: (p.text || "").slice(0, 2200), dueAt: p.dueAt, sentAt: p.sentAt, createdAt: p.createdAt,
         modo: p.shareMode, erro: p.error && p.error.message, thumb: (p.assets || []).map((x) => x && x.thumbnail).find(Boolean) || null,
+        thumbs: (p.assets || []).map((x) => x && x.thumbnail).filter(Boolean).slice(0, 20),
       }));
     } catch (e) { ultimoErro = e; if (!e.gql) break; }
   }

@@ -9,7 +9,7 @@
   const hojeISO = () => iso(new Date());
   const parse = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
 
-  let indice = {}, ano, mes, sel;
+  let indice = {}, ano, mes, sel, vista = "pauta";
   const cache = {};
   let estadoBuffer = {}, bufferInfo = {};
   // posts que já estão no Buffer (agendados, publicados, rascunhos), por mês "AAAA-MM"
@@ -90,7 +90,7 @@
       const d = new Date(inicio); d.setDate(inicio.getDate() + i);
       const k = iso(d), info = indice[k];
       const bps = postsDoDia(k);
-      const cls = ["dia", d.getMonth() !== mes && "fora", k === hoje && "hoje", k === sel && "sel", !info && !bps.length && "vazio"].filter(Boolean).join(" ");
+      const cls = ["dia", d.getMonth() !== mes && "fora", k === hoje && "hoje", k === sel && vista === "pauta" && "sel", !info && !bps.length && "vazio"].filter(Boolean).join(" ");
       // calendário de cima: pauta sugerida
       let rec = "", extras = 0;
       if (info) {
@@ -109,8 +109,8 @@
       const lin = bp => { const tipo = ligacao.porPost[bp.id]; return `<div class="bl ${tipo === "Carrossel" ? "c" : tipo ? "r" : "o"}" title="${tipo || "Post fora da pauta"} · ${esc((bp.texto || "").split("\n")[0])}">${selo(bp, true)}</div>`; };
       const cabe = bps.length > 2 ? 1 : 2;
       const buf = bps.slice(0, cabe).map(lin).join("") + (bps.length > cabe ? `<div class="bl mais">+${bps.length - cabe}</div>` : "");
-      const clsB = ["dia", d.getMonth() !== mes && "fora", k === hoje && "hoje", k === sel && "sel", !bps.length && !info && "vazio", k < hoje && "passado"].filter(Boolean).join(" ");
-      htmlB += `<div class="${clsB}" role="button" data-d="${k}" tabindex="${bps.length || info ? 0 : -1}" aria-label="${aria}: ${bps.length} no Buffer">
+      const clsB = ["dia", d.getMonth() !== mes && "fora", k === hoje && "hoje", k === sel && vista === "buffer" && "sel", !bps.length && !info && "vazio", k < hoje && "passado"].filter(Boolean).join(" ");
+      htmlB += `<div class="${clsB}" role="button" data-d="${k}" tabindex="${d.getMonth() !== mes ? -1 : 0}" aria-label="${aria}: ${bps.length} no Buffer">
         <div class="cab"><span class="n">${d.getDate()}</span></div>${buf}</div>`;
     }
     $("#diasP").innerHTML = html;
@@ -174,7 +174,9 @@
   })();
 
   $(".bloco-cal").addEventListener("click", e => {
-    const b = e.target.closest(".dia"); if (!b || b.classList.contains("vazio")) return;
+    const b = e.target.closest(".dia"); if (!b) return;
+    if (b.closest("#diasB")) { if (b.classList.contains("fora") && !postsDoDia(b.dataset.d).length) return; vista = "buffer"; }
+    else { if (b.classList.contains("vazio")) return; vista = "pauta"; }
     abrir(b.dataset.d, true);
   });
   $(".bloco-cal").addEventListener("keydown", e => {
@@ -443,8 +445,35 @@
       <div class="outros">${ps.map(p => `<div class="outro bp-item">${p.thumb ? `<img src="${esc(p.thumb)}" alt="" loading="lazy">` : `<div class="bp-vazio"></div>`}
         <span>${selo(p, true)}</span><span class="bp-leg">${esc((p.texto || "").split("\n")[0] || "Feito direto no Instagram")}</span></div>`).join("")}</div></div>`;
   }
+  // calendário de baixo: detalhe do que está no Buffer naquele dia
+  function detalheBuffer(k) {
+    const dt = parse(k), ps = postsDoDia(k), erro = postsBufErro[k.slice(0, 7)];
+    const titulo = `${SEM_LONGO[dt.getDay()]}, ${dt.getDate()} de ${MESES[dt.getMonth()]}`;
+    let h = `<div class="card"><div class="sec-t"><span class="eye">Buffer · ${titulo}</span><a href="https://publish.buffer.com" target="_blank" rel="noopener">Abrir o Buffer ↗</a></div>
+      <h2>${ps.length ? (ps.length === 1 ? "1 post neste dia" : `${ps.length} posts neste dia`) : erro === "carregando" ? "Carregando o Buffer…" : "Nada agendado"}</h2>
+      ${!ps.length && erro && erro !== "carregando" ? `<p class="lead">Não consegui ler os posts do Buffer: ${esc(erro)}</p>` : ""}
+      ${!ps.length && !erro && k >= hojeISO() ? `<p class="lead">Para agendar, arraste um Reel ou carrossel da pauta de cima até este dia.</p>` : ""}</div>`;
+    ps.forEach(p => {
+      const ch = Object.keys(ligacao.porChave).find(c => ligacao.porChave[c].id === p.id);
+      const tipo = ligacao.porPost[p.id] || (p.modo ? "" : "");
+      const st = BST[p.status] || ["", p.status];
+      const quando = p.status === "sent" ? `Publicado em ${fmtData(p.sentAt || p.dueAt)}` : p.status === "draft" ? "Rascunho, sem data" : `${st[1]} para ${fmtData(p.dueAt)}`;
+      const thumbs = (p.thumbs && p.thumbs.length ? p.thumbs : p.thumb ? [p.thumb] : []);
+      const titPauta = ch && (() => { const [d, id] = ch.split(":"); const info = indice[d]; if (!info) return ""; const it = id === "carrossel" ? info.carrossel : (info.reels || []).find(r => r.id === id); return it && (it.titulo || ""); })();
+      h += `<div class="card bd-post">
+        <div class="meta" style="margin-bottom:12px"><span class="pill ${st[0]}">${esc(st[1])}</span>${tipo ? `<span class="pill">${tipo}</span>` : `<span class="pill">Fora da pauta</span>`}<span class="pill">${esc(quando)}</span></div>
+        ${titPauta ? `<h3 style="margin-bottom:10px">${esc(titPauta)}</h3>` : ""}
+        ${p.erro ? `<p class="lead" style="color:var(--erro)">Erro no Buffer: ${esc(p.erro)}</p>` : ""}
+        ${thumbs.length ? `<div class="slides" data-legenda="${esc(p.texto || "")}">${thumbs.map((t, i) => `<img src="${esc(t)}" alt="Mídia ${i+1}" loading="lazy" data-ig="${i}">`).join("")}</div>` : ""}
+        ${p.texto ? `<div style="margin-top:14px">${copiavel(p.texto, "legenda no Buffer")}</div>` : `<p class="lead">Sem legenda.</p>`}
+        ${ch ? `<button type="button" class="btn-ig" style="margin-top:12px" data-ver-pauta="${esc(ch.split(":")[0])}">Ver na pauta sugerida</button>` : ""}
+      </div>`;
+    });
+    return h;
+  }
   function pintarDetalhe() {
     const k = sel; if (!k) return;
+    if (vista === "buffer") { $("#det").innerHTML = detalheBuffer(k); return; }
     const dt = parse(k);
     const h = cache[k] ? render(cache[k]) : `<div class="card vazio-det"><div class="eye">${SEM_LONGO[dt.getDay()]}, ${dt.getDate()} de ${MESES[dt.getMonth()]}</div><h2>${postsDoDia(k).length ? "Sem pauta neste dia" : "Nada programado"}</h2><p class="lead">A pauta chega todo dia por volta das 7h. Para agendar, arraste um Reel ou carrossel de outro dia até aqui.</p></div>`;
     $("#det").innerHTML = h + cartaoBuffer(k);
@@ -518,6 +547,8 @@
       try { await navigator.clipboard.writeText(txt); cp.textContent = "Copiado!"; cp.classList.add("ok"); setTimeout(() => { cp.textContent = "Copiar"; cp.classList.remove("ok"); }, 1600); } catch (_) {}
       return;
     }
+    const vp = e.target.closest("[data-ver-pauta]");
+    if (vp) { vista = "pauta"; abrir(vp.dataset.verPauta, false); return; }
     const ig = e.target.closest("[data-ig]");
     if (ig) { const sl = ig.closest(".card").querySelector(".slides"); abrirIG([...sl.querySelectorAll("img")].map(i => i.getAttribute("src")), +ig.dataset.ig, sl.dataset.legenda); return; }
     const z = e.target.closest("[data-zoom]");
