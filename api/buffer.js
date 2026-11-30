@@ -73,6 +73,7 @@ module.exports = async (req, res) => {
 
     if (b.acao !== "enviar") return res.status(400).json({ ok: false, erro: "Ação desconhecida" });
     if (!process.env.BUFFER_API_KEY) return res.status(500).json({ ok: false, erro: "Falta BUFFER_API_KEY na Vercel" });
+    if (/[^\x21-\x7e]/.test(process.env.BUFFER_API_KEY.trim())) return res.status(500).json({ ok: false, erro: "A BUFFER_API_KEY salva na Vercel tem caracteres estranhos (ex.: pontinhos •••). Copie a chave completa de novo no Buffer, cole na Vercel e faça Redeploy." });
 
     const c = b.campos || {};
     const base = `https://${req.headers["x-forwarded-host"] || req.headers.host}/`;
@@ -116,7 +117,7 @@ module.exports = async (req, res) => {
 
     const r = await fetch("https://api.buffer.com", {
       method: "POST",
-      headers: { Authorization: `Bearer ${process.env.BUFFER_API_KEY}`, "Content-Type": "application/json" },
+      headers: { Authorization: `Bearer ${process.env.BUFFER_API_KEY.trim()}`, "Content-Type": "application/json" },
       body: JSON.stringify({ query: MUTATION, variables: { input } }),
     });
     const txt = await r.text();
