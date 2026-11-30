@@ -105,7 +105,7 @@
       const lin = bp => { const tipo = ligacao.porPost[bp.id]; return `<div class="bl ${tipo === "Carrossel" ? "c" : tipo ? "r" : "o"}" title="${tipo || "Post fora da pauta"} · ${esc((bp.texto || "").split("\n")[0])}">${selo(bp, true)}<span>${tipo || "Post"}</span></div>`; };
       const cabe = bps.length > 3 ? 2 : 3;
       const buf = bps.length ? bps.slice(0, cabe).map(lin).join("") + (bps.length > cabe ? `<div class="bl mais">+${bps.length - cabe} no Buffer</div>` : "")
-        : `<div class="bl vazio-b">Sem agendamento</div>`;
+        : `<div class="bl vazio-b">Buffer</div>`;
       const dentro = d.getMonth() === mes;
       html += `<div class="${cls}" role="button" data-d="${k}" tabindex="${info || bps.length ? 0 : -1}" aria-label="${d.getDate()} de ${MESES[d.getMonth()]}${info ? ": " + esc(info.titulo) : ""}">
         <div class="rec"><div class="cab"><span class="n">${d.getDate()}</span>${info ? `<span class="tt" title="${esc(info.titulo)}">${esc(info.titulo)}</span>` : ""}${extras ? `<span class="ex" title="${extras} vídeos extras">+${extras}</span>` : ""}</div>${rec}</div>
