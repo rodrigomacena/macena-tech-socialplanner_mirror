@@ -258,7 +258,8 @@
       const metas = [pill(c.status||"em-revisao"), c.slides && `<span class="pill">${c.slides.length} slides</span>`, c.horario && `<span class="pill hot">postar ${esc(c.horario)}</span>`, c.postado_em && `<span class="pill">em ${esc(c.postado_em)}</span>`].filter(Boolean).join("");
       h += `<div class="card"><div class="sec-t"><span class="eye">carrossel</span></div>
         <h3 style="margin-bottom:10px">${esc(c.titulo)}</h3><div class="meta" style="margin-bottom:14px">${metas}</div>
-        ${c.slides ? `<div class="slides">${c.slides.map((s, i) => `<img src="${esc(s)}" alt="Slide ${i+1}" loading="lazy" data-zoom>`).join("")}</div>` : ""}
+        ${c.slides ? `<button type="button" class="btn-ig" data-ig="0"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="3.5"/><circle cx="8" cy="8" r="2.8"/></svg>Ver como no Instagram</button>
+        <div class="slides" data-legenda="${esc(c.legenda || "")}">${c.slides.map((s, i) => `<img src="${esc(s)}" alt="Slide ${i+1}" loading="lazy" data-ig="${i}">`).join("")}</div>` : ""}
         ${c.nota ? `<p class="lead" style="margin-top:10px">${esc(c.nota)}</p>` : ""}
         ${c.link ? `<p style="margin:10px 0 0"><a href="${esc(c.link)}" target="_blank" rel="noopener">Ver no Instagram ↗</a></p>` : ""}
         ${c.legenda ? `<div style="margin-top:14px">${copiavel(c.legenda, "legenda do carrossel")}</div>` : ""}
@@ -466,8 +467,50 @@
 
   // copiar legenda, ampliar slide, tocar outros vídeos
   const lb = document.createElement("div"); lb.className = "lb"; lb.hidden = true; document.body.appendChild(lb);
-  lb.onclick = e => { if (e.target === lb || e.target.tagName === "IMG") { lb.hidden = true; lb.innerHTML = ""; } };
-  document.addEventListener("keydown", e => { if (e.key === "Escape") { lb.hidden = true; lb.innerHTML = ""; } });
+  lb.onclick = e => { if (e.target === lb || (e.target.tagName === "IMG" && !e.target.closest(".ig"))) { lb.hidden = true; lb.innerHTML = ""; } };
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") { lb.hidden = true; lb.innerHTML = ""; }
+    if (!lb.hidden && lb.querySelector(".ig") && (e.key === "ArrowRight" || e.key === "ArrowLeft")) lb.querySelector(e.key === "ArrowRight" ? ".ig-prox" : ".ig-ant").click();
+  });
+  // Prévia do carrossel como no Instagram: arrasta pro lado (dedo ou mouse), setas, bolinhas e contador.
+  function abrirIG(slides, ini, legenda) {
+    const leg = (legenda || "").trim();
+    lb.innerHTML = `<div class="ig" role="dialog" aria-label="Prévia do carrossel">
+      <div class="ig-cab"><span class="ig-av">m</span><b>macena.tech</b><button type="button" class="ig-x" aria-label="Fechar">✕</button></div>
+      <div class="ig-palco"><div class="ig-trilho">${slides.map((s, i) => `<div class="ig-sl"><img src="${esc(s)}" alt="Slide ${i+1}" draggable="false"></div>`).join("")}</div>
+        <span class="ig-cont"></span>
+        <button type="button" class="ig-ant" aria-label="Slide anterior">‹</button><button type="button" class="ig-prox" aria-label="Próximo slide">›</button></div>
+      <div class="ig-acoes"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3.2-6.4A8 8 0 0 1 20 12zm0 0 .8 7.5L14 18"/></svg><svg viewBox="0 0 24 24"><path d="M21 3 3 10l7 3 3 7z"/></svg><div class="ig-bol">${slides.map(() => "<i></i>").join("")}</div><svg viewBox="0 0 24 24" class="ig-salvar"><path d="M6 3h12v18l-6-5-6 5z"/></svg></div>
+      ${leg ? `<div class="ig-leg"><b>macena.tech</b> ${esc(leg)}</div>` : ""}
+    </div>`;
+    lb.hidden = false;
+    const tr = lb.querySelector(".ig-trilho"), cont = lb.querySelector(".ig-cont"), bol = [...lb.querySelectorAll(".ig-bol i")];
+    const ant = lb.querySelector(".ig-ant"), prox = lb.querySelector(".ig-prox");
+    let atual = 0;
+    const w = () => tr.clientWidth;
+    const marcar = () => {
+      atual = Math.round(tr.scrollLeft / w());
+      cont.textContent = `${atual + 1}/${slides.length}`;
+      bol.forEach((b, i) => b.classList.toggle("on", i === atual));
+      ant.hidden = atual === 0; prox.hidden = atual === slides.length - 1;
+    };
+    const ir = (i, suave = true) => { i = Math.max(0, Math.min(slides.length - 1, i)); tr.scrollTo({left: i * w(), behavior: suave ? "smooth" : "auto"}); };
+    tr.addEventListener("scroll", () => requestAnimationFrame(marcar), {passive: true});
+    ant.onclick = () => ir(atual - 1); prox.onclick = () => ir(atual + 1);
+    lb.querySelector(".ig-x").onclick = () => { lb.hidden = true; lb.innerHTML = ""; };
+    // arrastar com o mouse (no celular o próprio scroll com snap já faz o swipe)
+    let x0 = null, s0 = 0, moveu = false;
+    tr.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") return; x0 = e.clientX; s0 = tr.scrollLeft; moveu = false; tr.classList.add("arrastando"); tr.setPointerCapture(e.pointerId); });
+    tr.addEventListener("pointermove", e => { if (x0 === null) return; const dx = e.clientX - x0; if (Math.abs(dx) > 4) moveu = true; tr.scrollLeft = s0 - dx; });
+    const soltar = e => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0; x0 = null; tr.classList.remove("arrastando");
+      const base = Math.round(s0 / w());
+      ir(Math.abs(dx) > w() * 0.15 ? base + (dx < 0 ? 1 : -1) : base);
+    };
+    tr.addEventListener("pointerup", soltar); tr.addEventListener("pointercancel", soltar);
+    requestAnimationFrame(() => { ir(ini || 0, false); marcar(); });
+  }
   $("#det").addEventListener("click", async e => {
     const cp = e.target.closest("[data-copiar]");
     if (cp) {
@@ -475,6 +518,8 @@
       try { await navigator.clipboard.writeText(txt); cp.textContent = "Copiado!"; cp.classList.add("ok"); setTimeout(() => { cp.textContent = "Copiar"; cp.classList.remove("ok"); }, 1600); } catch (_) {}
       return;
     }
+    const ig = e.target.closest("[data-ig]");
+    if (ig) { const sl = ig.closest(".card").querySelector(".slides"); abrirIG([...sl.querySelectorAll("img")].map(i => i.getAttribute("src")), +ig.dataset.ig, sl.dataset.legenda); return; }
     const z = e.target.closest("[data-zoom]");
     if (z) { lb.innerHTML = `<img src="${z.src}" alt="">`; lb.hidden = false; return; }
     const ab = e.target.closest("[data-bf-abrir]");

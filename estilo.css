@@ -448,3 +448,31 @@ body.arrastando .cal-b .dia:not(.fora):not(.passado){box-shadow:inset 0 0 0 1px 
 }
 @media (min-width:901px){.grade-wrap{grid-template-rows:minmax(0,1fr)}.bloco-cal,.det{max-height:100%}}
 .bloco-cal>*{flex-shrink:0}
+
+/* Prévia do carrossel estilo Instagram */
+.btn-ig{display:inline-flex;align-items:center;gap:7px;margin:0 0 10px;padding:7px 12px;border-radius:8px;border:1px solid var(--linha);background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.btn-ig:hover{border-color:currentColor}
+.btn-ig svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5}
+.slides img[data-ig]{cursor:pointer}
+.ig{width:min(440px,100%);max-height:100%;overflow-y:auto;background:#fff;color:#111;border-radius:12px;display:flex;flex-direction:column;font-size:14px;scrollbar-width:thin}
+.ig-cab{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.ig-av{width:30px;height:30px;border-radius:50%;background:#0C0817;color:#BFB0E8;display:grid;place-items:center;font-weight:700;outline:2px solid #FF6B2C;outline-offset:2px}
+.ig-x{margin-left:auto;background:none;border:0;font-size:18px;cursor:pointer;color:#111;width:auto;height:auto}
+.ig-palco{position:relative;background:#000}
+.ig-trilho{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;cursor:grab;user-select:none;touch-action:pan-x pan-y}
+.ig-trilho::-webkit-scrollbar{display:none}
+.ig-trilho.arrastando{scroll-snap-type:none;cursor:grabbing}
+.ig-sl{flex:0 0 100%;scroll-snap-align:center;aspect-ratio:4/5}
+.lb .ig-sl img{width:100%;height:100%;object-fit:cover;border-radius:0;max-height:none;display:block;pointer-events:none}
+.ig-cont{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:3px 8px;border-radius:12px}
+.ig-ant,.ig-prox{position:absolute;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:#111;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0 0 2px}
+.ig-ant{left:8px}.ig-prox{right:8px}
+.ig-ant[hidden],.ig-prox[hidden]{display:none}
+.ig-acoes{display:flex;align-items:center;gap:14px;padding:10px 12px 4px;font-size:19px;position:relative}
+.ig-acoes>span:last-child{margin-left:auto}
+.ig-bol{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:4px}
+.ig-bol i{width:6px;height:6px;border-radius:50%;background:#c7c7c7}
+.ig-bol i.on{background:#0095f6}
+.ig-leg{padding:4px 12px 14px;white-space:pre-line;line-height:1.4}
+.ig-acoes svg{width:23px;height:23px;fill:none;stroke:#111;stroke-width:1.8;stroke-linejoin:round}
+.ig-acoes .ig-salvar{margin-left:auto}
