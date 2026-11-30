@@ -207,14 +207,12 @@
           <label>Localização (opcional)<input name="local" placeholder="Ex.: São Paulo"></label>
           <label class="chk"><input type="checkbox" name="ia"> Marcar como conteúdo feito com IA</label>
           <label class="chk"><input type="checkbox" name="lembrete"> Só me lembrar de postar (não publicar sozinho)</label>
-          <label class="full senha" ${lerSenha() ? "hidden" : ""}>Senha do painel<input type="password" name="senha" autocomplete="current-password"></label>
         </div></div>
         <div class="bf-rodape"><span class="bf-msg" role="status"></span><button type="button" class="btn" data-fechar>Cancelar</button><button type="submit" class="btn-prim">${reg ? "Enviar de novo" : "Enviar para o Buffer"}</button></div>
       </form>`;
   }
   function formConfig() {
     const i = bufferInfo || {};
-    const primeira = !i.senhaDefinida;
     return `<form class="cfg-form">
         <div class="mod-cab"><div><div class="eye">Painel</div><h3>Configurações</h3></div><button type="button" class="x" data-fechar aria-label="Fechar">✕</button></div>
         <div class="mod-corpo"><div class="bf-grid">
@@ -224,8 +222,8 @@
           </div>
           <label class="full">Chave da API do Buffer<input name="bufferKey" autocomplete="off" spellcheck="false" placeholder="${i.configurado ? "Deixe em branco para manter a atual" : "Cole aqui a chave completa"}">
             <small>Pegue em <a href="https://publish.buffer.com/settings/api" target="_blank" rel="noopener">publish.buffer.com/settings/api</a>. Copie a chave inteira, não a versão com pontinhos.</small></label>
-          ${primeira ? "" : `<label class="full">Senha atual do painel<input type="password" name="senha" autocomplete="current-password" value="${esc(lerSenha())}"></label>`}
-          <label class="full">${primeira ? "Crie a senha do painel" : "Nova senha (opcional)"}<input type="password" name="novaSenha" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></label>
+          <label>Usuário de login<input name="novoUsuario" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(i.usuario || "")}"></label>
+          <label>Nova senha (opcional)<input type="password" name="novaSenha" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></label>
         </div></div>
         <div class="bf-rodape"><span class="bf-msg" role="status"></span><button type="button" class="btn" data-fechar>Cancelar</button><button type="submit" class="btn-prim">Salvar</button></div>
       </form>`;
@@ -250,19 +248,22 @@
   });
   $("#config").onclick = () => abrirModal(formConfig());
 
-  function lerSenha() { try { return localStorage.getItem("painelSenha") || ""; } catch (_) { return ""; } }
-  function gravarSenha(s) { try { s ? localStorage.setItem("painelSenha", s) : localStorage.removeItem("painelSenha"); } catch (_) {} }
+  const irLogin = () => location.replace("/login" + location.hash);
   async function carregarBuffer() {
     try {
-      const j = await (await fetch("api/buffer", {cache: "no-store"})).json();
+      const r = await fetch("api/buffer", {cache: "no-store"});
+      if (r.status === 401) return irLogin();
+      const j = await r.json();
       bufferInfo = j; estadoBuffer = j.estado || {};
     } catch (_) { bufferInfo = {erro: true}; }
-    const pend = bufferInfo && !bufferInfo.erro && (!bufferInfo.configurado || !bufferInfo.senhaDefinida);
-    $("#config").classList.toggle("alerta", !!pend);
+    $("#config").classList.toggle("alerta", !!(bufferInfo && !bufferInfo.erro && !bufferInfo.configurado));
+    const u = bufferInfo && bufferInfo.usuario; if (u) $("#sair").title = "Sair (" + u + ")";
   }
+  $("#sair").onclick = async () => { try { await fetch("api/buffer", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({acao: "sair"})}); } catch (_) {} irLogin(); };
   async function postar(corpo) {
     const r = await fetch("api/buffer", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(corpo)});
     const j = await r.json().catch(() => ({ok: false, erro: "Resposta inválida do servidor"}));
+    if (r.status === 401 && j.login) irLogin();
     return {r, j};
   }
 
@@ -274,13 +275,14 @@
     const erro = t => { msg.className = "bf-msg erro"; msg.textContent = t; btn.disabled = false; };
 
     if (f.classList.contains("cfg-form")) {
-      const corpo = {acao: "config", senha: v("senha"), novaSenha: v("novaSenha"), bufferKey: v("bufferKey").trim()};
-      if (!corpo.novaSenha && !corpo.bufferKey) return erro("Preencha a chave ou a nova senha.");
+      const corpo = {acao: "config", novoUsuario: v("novoUsuario").trim(), novaSenha: v("novaSenha"), bufferKey: v("bufferKey").trim()};
+      const mudouUsuario = corpo.novoUsuario && corpo.novoUsuario.toLowerCase() !== (bufferInfo.usuario || "");
+      if (!corpo.novaSenha && !corpo.bufferKey && !mudouUsuario) return erro("Nada mudou.");
+      if (!mudouUsuario) delete corpo.novoUsuario;
       btn.disabled = true; msg.className = "bf-msg"; msg.textContent = corpo.bufferKey ? "Conferindo a chave no Buffer…" : "Salvando…";
       try {
         const {j} = await postar(corpo);
         if (!j.ok) return erro(j.erro || "Não deu certo.");
-        gravarSenha(corpo.novaSenha || corpo.senha);
         await carregarBuffer();
         msg.className = "bf-msg ok"; msg.textContent = "Salvo!";
         setTimeout(fecharModal, 900);
@@ -288,8 +290,6 @@
       return;
     }
 
-    const senha = v("senha") || lerSenha();
-    if (!senha) { f.querySelector(".senha").hidden = false; return erro("Digite a senha do painel."); }
     const modo = v("modo");
     if (modo === "shareNow" && !confirm("Publicar agora no Instagram?")) return;
     const campos = {texto: v("texto"), modo, igTipo: v("igTipo"), noFeed: f.elements.noFeed ? ck("noFeed") : true,
@@ -300,9 +300,8 @@
     const midia = JSON.parse(f.dataset.midia);
     btn.disabled = true; msg.className = "bf-msg"; msg.textContent = "Enviando…";
     try {
-      const {r, j} = await postar({acao: "enviar", senha, chave: f.dataset.chave, tipo: f.dataset.tipo, campos, ...midia});
-      if (!j.ok) { if (r.status === 401) { gravarSenha(""); f.querySelector(".senha").hidden = false; } return erro(j.erro || "Não deu certo."); }
-      gravarSenha(senha);
+      const {r, j} = await postar({acao: "enviar", chave: f.dataset.chave, tipo: f.dataset.tipo, campos, ...midia});
+      if (!j.ok) return erro(j.erro || "Não deu certo.");
       estadoBuffer[f.dataset.chave] = j.registro;
       if (!j.salvo) alert("Enviado ao Buffer, mas o banco do painel não está conectado: a marcação de enviado não vai ficar salva.");
       fecharModal();
@@ -347,16 +346,15 @@
     const dm = e.target.closest("[data-bf-desmarcar]");
     if (dm) {
       if (!confirm("Desmarcar como enviado? Isso não apaga o post no Buffer.")) return;
-      const senha = lerSenha() || prompt("Senha do painel") || "";
-      const r = await fetch("api/buffer", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({acao: "desmarcar", senha, chave: dm.dataset.bfDesmarcar})});
-      if (r.ok) { delete estadoBuffer[dm.dataset.bfDesmarcar]; desenharMes(); $("#det").innerHTML = render(cache[sel]); } else alert("Não consegui desmarcar (senha?).");
+      const {r} = await postar({acao: "desmarcar", chave: dm.dataset.bfDesmarcar});
+      if (r.ok) { delete estadoBuffer[dm.dataset.bfDesmarcar]; desenharMes(); $("#det").innerHTML = render(cache[sel]); } else if (r.status !== 401) alert("Não consegui desmarcar.");
       return;
     }
     const o = e.target.closest(".outro");
     if (o && o.dataset.video) { lb.innerHTML = `<video src="${o.dataset.video}" controls autoplay playsinline></video>`; lb.hidden = false; }
   });
 
-  Promise.all([fetch("dias/index.json", {cache: "no-cache"}).then(r => r.json()), carregarBuffer()]).then(([j]) => {
+  Promise.all([fetch("dias/index.json", {cache: "no-cache"}).then(r => { if (r.status === 401) { irLogin(); throw new Error("login"); } return r.json(); }), carregarBuffer()]).then(([j]) => {
     j.dias.forEach(d => indice[d.data] = d);
     const datas = Object.keys(indice).sort();
     const h = hojeISO();

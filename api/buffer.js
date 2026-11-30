@@ -63,12 +63,34 @@ function confereHash(senha, guardado) {
   const a = Buffer.from(hashSenha(senha, sal).split(":")[1], "hex"), b = Buffer.from(h, "hex");
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
-function senhaOk(cfg, body) {
-  const s = body && body.senha;
-  if (!s) return false;
-  if (cfg.senhaHash) return confereHash(s, cfg.senhaHash);
-  return !!process.env.PAINEL_SENHA && s === process.env.PAINEL_SENHA;
+function senhaOk(cfg, senha) {
+  if (!senha) return false;
+  if (cfg.senhaHash) return confereHash(senha, cfg.senhaHash);
+  return !!process.env.PAINEL_SENHA && senha === process.env.PAINEL_SENHA;
 }
+
+// Sessão de login: cookie "usuario.expiracao.assinatura", conferido aqui e no middleware.js.
+const COOKIE = "macena_sessao";
+const DIAS_SESSAO = 30;
+const segredo = () => process.env.PAINEL_SEGREDO || kvToken() || "";
+const assinar = (texto) => crypto.createHmac("sha256", "macena-sessao:" + segredo()).update(texto).digest("hex");
+function lerSessao(req) {
+  const m = String(req.headers.cookie || "").match(new RegExp("(?:^|;\\s*)" + COOKIE + "=([^;]+)"));
+  if (!m || !segredo()) return null;
+  const [usuario, exp, sig] = decodeURIComponent(m[1]).split(".");
+  if (!usuario || !exp || !sig || Number(exp) < Date.now() / 1000) return null;
+  const certa = assinar(`${usuario}.${exp}`);
+  if (certa.length !== sig.length || !crypto.timingSafeEqual(Buffer.from(certa), Buffer.from(sig))) return null;
+  return Buffer.from(usuario, "base64url").toString();
+}
+function cookieSessao(usuario) {
+  const u = Buffer.from(usuario).toString("base64url");
+  const exp = Math.floor(Date.now() / 1000) + DIAS_SESSAO * 86400;
+  return `${COOKIE}=${u}.${exp}.${assinar(`${u}.${exp}`)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${DIAS_SESSAO * 86400}`;
+}
+const cookieSair = () => `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
+const normUsuario = (u) => String(u || "").trim().toLowerCase();
+
 const chaveBuffer = (cfg) => String(cfg.bufferKey || process.env.BUFFER_API_KEY || "").trim();
 const chaveValida = (k) => k && !/[^\x21-\x7e]/.test(k);
 
@@ -93,28 +115,58 @@ module.exports = async (req, res) => {
   try {
     const temBanco = !!(kvUrl() && kvToken());
     const cfg = temBanco ? await lerConfig() : {};
+    const b = req.method === "POST" ? (typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {})) : {};
+
+    // ---- login (aberto) ----
+    if (req.method === "POST" && b.acao === "login") {
+      if (!temBanco) return res.status(500).json({ ok: false, erro: "O banco (Upstash) não está conectado ao projeto na Vercel" });
+      if (!segredo()) return res.status(500).json({ ok: false, erro: "Falta o segredo de sessão" });
+      const usuario = normUsuario(b.usuario);
+      if (!usuario) return res.status(400).json({ ok: false, erro: "Digite o usuário" });
+      if (cfg.usuario) {
+        if (usuario !== cfg.usuario || !senhaOk(cfg, b.senha)) return res.status(401).json({ ok: false, erro: "Usuário ou senha incorretos" });
+      } else {
+        // primeiro acesso: o usuário digitado vira o login, e a senha é a que o painel já tinha (ou uma nova, se não havia)
+        if (cfg.senhaHash || process.env.PAINEL_SENHA) {
+          if (!senhaOk(cfg, b.senha)) return res.status(401).json({ ok: false, erro: "Senha incorreta. No primeiro acesso use a senha que você já tinha no painel." });
+          await kv(["HSET", CHAVE_CONFIG, "usuario", usuario, ...(cfg.senhaHash ? [] : ["senhaHash", hashSenha(b.senha)])]);
+        } else {
+          if (String(b.senha || "").length < 6) return res.status(400).json({ ok: false, erro: "Crie uma senha com pelo menos 6 caracteres" });
+          await kv(["HSET", CHAVE_CONFIG, "usuario", usuario, "senhaHash", hashSenha(b.senha)]);
+        }
+      }
+      res.setHeader("Set-Cookie", cookieSessao(usuario));
+      return res.status(200).json({ ok: true });
+    }
+    if (req.method === "POST" && b.acao === "sair") {
+      res.setHeader("Set-Cookie", cookieSair());
+      return res.status(200).json({ ok: true });
+    }
+    if (req.method === "GET" && new URL(req.url || "/", "http://x").searchParams.has("inicio")) {
+      return res.status(200).json({ ok: true, primeiroAcesso: !cfg.usuario, temSenha: !!(cfg.senhaHash || process.env.PAINEL_SENHA) });
+    }
+
+    // ---- daqui pra baixo, só logado ----
+    const usuarioLogado = lerSessao(req);
+    if (!usuarioLogado) return res.status(401).json({ ok: false, erro: "Sua sessão expirou. Entre de novo.", login: true });
+
     if (req.method === "GET") {
       const estado = await lerEstado();
       const k = chaveBuffer(cfg);
       return res.status(200).json({
-        ok: true, estado, armazenamento: temBanco,
+        ok: true, estado, armazenamento: temBanco, usuario: usuarioLogado,
         configurado: chaveValida(k), chaveFinal: k ? k.slice(-4) : "", chaveNoBanco: !!cfg.bufferKey,
-        senhaDefinida: !!(cfg.senhaHash || process.env.PAINEL_SENHA), variaveisBanco: nomesBanco(),
       });
     }
     if (req.method !== "POST") return res.status(405).json({ ok: false, erro: "Método não permitido" });
 
-    const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
-    const primeiraVez = !cfg.senhaHash && !process.env.PAINEL_SENHA;
-
     if (b.acao === "config") {
-      if (!temBanco) return res.status(500).json({ ok: false, erro: "O banco (Upstash) não está conectado ao projeto na Vercel" });
-      if (!primeiraVez && !senhaOk(cfg, b)) return res.status(401).json({ ok: false, erro: "Senha atual incorreta" });
       const mud = [];
+      if (b.novoUsuario && normUsuario(b.novoUsuario) !== cfg.usuario) mud.push("usuario", normUsuario(b.novoUsuario));
       if (b.novaSenha) {
         if (String(b.novaSenha).length < 6) return res.status(400).json({ ok: false, erro: "A nova senha precisa ter pelo menos 6 caracteres" });
         mud.push("senhaHash", hashSenha(b.novaSenha));
-      } else if (primeiraVez) return res.status(400).json({ ok: false, erro: "Crie uma senha para o painel" });
+      }
       if (b.bufferKey) {
         const k = String(b.bufferKey).trim();
         if (!chaveValida(k)) return res.status(400).json({ ok: false, erro: "Essa chave tem caracteres estranhos (ex.: pontinhos •••). Copie a chave completa no Buffer." });
@@ -124,12 +176,9 @@ module.exports = async (req, res) => {
       }
       if (!mud.length) return res.status(400).json({ ok: false, erro: "Nada para salvar" });
       await kv(["HSET", CHAVE_CONFIG, ...mud]);
+      if (mud.includes("usuario")) res.setHeader("Set-Cookie", cookieSessao(normUsuario(b.novoUsuario)));
       return res.status(200).json({ ok: true });
     }
-
-    if (!senhaOk(cfg, b)) return res.status(401).json({ ok: false, erro: primeiraVez ? "Defina a senha do painel em Configurações" : "Senha incorreta" });
-
-    if (b.acao === "testar-senha") return res.status(200).json({ ok: true });
 
     if (b.acao === "desmarcar") {
       await kv(["HDEL", CHAVE_ESTADO, b.chave]);
