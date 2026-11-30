@@ -1,5 +1,6 @@
 // Envio de Reels e carrosséis do calendário para o Buffer (roda na Vercel, nunca no navegador).
-// Variáveis de ambiente na Vercel:
+// A chave do Buffer e a senha do painel ficam no banco (tela "Configurações" do painel).
+// Variáveis de ambiente na Vercel (opcionais, só usadas se o banco ainda não tiver o valor):
 //   BUFFER_API_KEY     chave da API do Buffer (publish.buffer.com/settings/api)
 //   PAINEL_SENHA       senha que o painel pede antes de enviar
 //   BUFFER_CHANNEL_ID  opcional; padrão = canal Instagram @macena.tech
@@ -7,6 +8,8 @@
 //   criado em Vercel > Storage > Upstash Redis. Guarda o que já foi enviado.
 const CANAL_PADRAO = "6b0888d78541f09ecbb4fb8d";
 const CHAVE_ESTADO = "macena:buffer";
+const CHAVE_CONFIG = "macena:config";
+const crypto = require("crypto");
 
 // Aceita os nomes padrão e também nomes com prefixo (ex.: STORAGE_KV_REST_API_URL), que a Vercel cria
 // quando o banco é conectado com um prefixo personalizado.
@@ -46,23 +49,85 @@ const MUTATION = `mutation CriarPost($input: CreatePostInput!) {
   }
 }`;
 
-function senhaOk(req, body) {
-  const s = process.env.PAINEL_SENHA;
+async function lerConfig() {
+  const arr = await kv(["HGETALL", CHAVE_CONFIG]);
+  const out = {};
+  if (Array.isArray(arr)) for (let i = 0; i < arr.length; i += 2) out[arr[i]] = arr[i + 1];
+  return out;
+}
+const hashSenha = (senha, sal = crypto.randomBytes(16).toString("hex")) =>
+  `${sal}:${crypto.scryptSync(String(senha), sal, 32).toString("hex")}`;
+function confereHash(senha, guardado) {
+  const [sal, h] = String(guardado).split(":");
+  if (!sal || !h) return false;
+  const a = Buffer.from(hashSenha(senha, sal).split(":")[1], "hex"), b = Buffer.from(h, "hex");
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+function senhaOk(cfg, body) {
+  const s = body && body.senha;
   if (!s) return false;
-  return (body && body.senha) === s || req.headers["x-painel-senha"] === s;
+  if (cfg.senhaHash) return confereHash(s, cfg.senhaHash);
+  return !!process.env.PAINEL_SENHA && s === process.env.PAINEL_SENHA;
+}
+const chaveBuffer = (cfg) => String(cfg.bufferKey || process.env.BUFFER_API_KEY || "").trim();
+const chaveValida = (k) => k && !/[^\x21-\x7e]/.test(k);
+
+// Confere se a chave abre a conta no Buffer. Retorna null se ok, ou o motivo do erro.
+async function testarChave(k) {
+  try {
+    const r = await fetch("https://api.buffer.com", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${k}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ query: "query { account { id } }" }),
+    });
+    if (r.status === 401 || r.status === 403) return "o Buffer recusou essa chave";
+    const j = await r.json().catch(() => null);
+    const msg = j && j.errors && j.errors.map((e) => e.message).join("; ");
+    if (msg && /auth|token|key|unauthor|forbidden/i.test(msg)) return "o Buffer recusou essa chave (" + msg + ")";
+    return null;
+  } catch (e) { return null; } // sem rede para testar: salva assim mesmo
 }
 
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   try {
+    const temBanco = !!(kvUrl() && kvToken());
+    const cfg = temBanco ? await lerConfig() : {};
     if (req.method === "GET") {
       const estado = await lerEstado();
-      return res.status(200).json({ ok: true, estado, armazenamento: !!(kvUrl() && kvToken()), configurado: !!process.env.BUFFER_API_KEY, variaveisBanco: nomesBanco() });
+      const k = chaveBuffer(cfg);
+      return res.status(200).json({
+        ok: true, estado, armazenamento: temBanco,
+        configurado: chaveValida(k), chaveFinal: k ? k.slice(-4) : "", chaveNoBanco: !!cfg.bufferKey,
+        senhaDefinida: !!(cfg.senhaHash || process.env.PAINEL_SENHA), variaveisBanco: nomesBanco(),
+      });
     }
     if (req.method !== "POST") return res.status(405).json({ ok: false, erro: "Método não permitido" });
 
     const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
-    if (!senhaOk(req, b)) return res.status(401).json({ ok: false, erro: "Senha incorreta" });
+    const primeiraVez = !cfg.senhaHash && !process.env.PAINEL_SENHA;
+
+    if (b.acao === "config") {
+      if (!temBanco) return res.status(500).json({ ok: false, erro: "O banco (Upstash) não está conectado ao projeto na Vercel" });
+      if (!primeiraVez && !senhaOk(cfg, b)) return res.status(401).json({ ok: false, erro: "Senha atual incorreta" });
+      const mud = [];
+      if (b.novaSenha) {
+        if (String(b.novaSenha).length < 6) return res.status(400).json({ ok: false, erro: "A nova senha precisa ter pelo menos 6 caracteres" });
+        mud.push("senhaHash", hashSenha(b.novaSenha));
+      } else if (primeiraVez) return res.status(400).json({ ok: false, erro: "Crie uma senha para o painel" });
+      if (b.bufferKey) {
+        const k = String(b.bufferKey).trim();
+        if (!chaveValida(k)) return res.status(400).json({ ok: false, erro: "Essa chave tem caracteres estranhos (ex.: pontinhos •••). Copie a chave completa no Buffer." });
+        const problema = await testarChave(k);
+        if (problema) return res.status(400).json({ ok: false, erro: "Não salvei: " + problema + ". Gere uma chave nova no Buffer e cole aqui." });
+        mud.push("bufferKey", k);
+      }
+      if (!mud.length) return res.status(400).json({ ok: false, erro: "Nada para salvar" });
+      await kv(["HSET", CHAVE_CONFIG, ...mud]);
+      return res.status(200).json({ ok: true });
+    }
+
+    if (!senhaOk(cfg, b)) return res.status(401).json({ ok: false, erro: primeiraVez ? "Defina a senha do painel em Configurações" : "Senha incorreta" });
 
     if (b.acao === "testar-senha") return res.status(200).json({ ok: true });
 
@@ -72,8 +137,9 @@ module.exports = async (req, res) => {
     }
 
     if (b.acao !== "enviar") return res.status(400).json({ ok: false, erro: "Ação desconhecida" });
-    if (!process.env.BUFFER_API_KEY) return res.status(500).json({ ok: false, erro: "Falta BUFFER_API_KEY na Vercel" });
-    if (/[^\x21-\x7e]/.test(process.env.BUFFER_API_KEY.trim())) return res.status(500).json({ ok: false, erro: "A BUFFER_API_KEY salva na Vercel tem caracteres estranhos (ex.: pontinhos •••). Copie a chave completa de novo no Buffer, cole na Vercel e faça Redeploy." });
+    const chave = chaveBuffer(cfg);
+    if (!chave) return res.status(500).json({ ok: false, erro: "Falta a chave do Buffer: cole em Configurações, no menu do painel" });
+    if (!chaveValida(chave)) return res.status(500).json({ ok: false, erro: "A chave do Buffer salva tem caracteres estranhos (ex.: pontinhos •••). Cole a chave completa em Configurações." });
 
     const c = b.campos || {};
     const base = `https://${req.headers["x-forwarded-host"] || req.headers.host}/`;
@@ -117,7 +183,7 @@ module.exports = async (req, res) => {
 
     const r = await fetch("https://api.buffer.com", {
       method: "POST",
-      headers: { Authorization: `Bearer ${process.env.BUFFER_API_KEY.trim()}`, "Content-Type": "application/json" },
+      headers: { Authorization: `Bearer ${chave}`, "Content-Type": "application/json" },
       body: JSON.stringify({ query: MUTATION, variables: { input } }),
     });
     const txt = await r.text();

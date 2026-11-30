@@ -157,6 +157,7 @@
 
   // ---------- Buffer ----------
   const MODOS = {addToQueue: "Na fila do Buffer", shareNext: "No próximo horário livre", customScheduled: "Agendado", shareNow: "Publicado agora", rascunho: "Salvo como rascunho"};
+  const itensBuffer = {};
   function valorPadraoHora(d, item) {
     const h = (item.horario || (item.slides ? "19:00" : "12:30")).padStart(5, "0");
     let v = `${d.data}T${h}`;
@@ -169,19 +170,23 @@
   function blocoBuffer(d, item, tipo) {
     const id = tipo === "reel" ? item.id : "carrossel";
     const chave = chaveB(d.data, id);
+    itensBuffer[chave] = {d, item, tipo};
+    const reg = estadoBuffer[chave];
+    if (reg) return `<div class="bf-bloco"><div class="bf-ok">
+        <div><b>Enviado ao Buffer</b> em ${fmtData(reg.enviadoEm)} · ${MODOS[reg.modo] || reg.modo}${reg.modo === "customScheduled" && reg.dueAt ? " para " + fmtData(reg.dueAt) : ""}${reg.igTipo ? " · " + ({reel: "Reel", post: "Post", story: "Story"}[reg.igTipo] || reg.igTipo) : ""}</div>
+        <div class="bf-acoes"><a href="https://publish.buffer.com" target="_blank" rel="noopener">Abrir o Buffer ↗</a><button class="lnk" data-bf-abrir="${esc(chave)}">Enviar de novo</button><button class="lnk" data-bf-desmarcar="${esc(chave)}">Desmarcar</button></div>
+      </div></div>`;
+    return `<div class="bf-bloco"><button class="btn-prim" data-bf-abrir="${esc(chave)}">Enviar para o Buffer</button></div>`;
+  }
+  function formBuffer(chave) {
+    const {d, item, tipo} = itensBuffer[chave];
     const reg = estadoBuffer[chave];
     const capaS = item.capa_segundo != null ? item.capa_segundo : "";
-    const feito = reg ? `<div class="bf-ok">
-        <div><b>Enviado ao Buffer</b> em ${fmtData(reg.enviadoEm)} · ${MODOS[reg.modo] || reg.modo}${reg.modo === "customScheduled" && reg.dueAt ? " para " + fmtData(reg.dueAt) : ""}${reg.igTipo ? " · " + ({reel: "Reel", post: "Post", story: "Story"}[reg.igTipo] || reg.igTipo) : ""}</div>
-        <div class="bf-acoes"><a href="https://publish.buffer.com" target="_blank" rel="noopener">Abrir o Buffer ↗</a><button class="lnk" data-bf-abrir>Enviar de novo</button><button class="lnk" data-bf-desmarcar="${esc(chave)}">Desmarcar</button></div>
-      </div>` : "";
-    return `<div class="bf-bloco" data-chave="${esc(chave)}">
-      ${feito}
-      ${reg ? "" : `<button class="btn-prim" data-bf-abrir>Enviar para o Buffer</button>`}
-      <form class="bf-form" hidden data-tipo="${tipo}" data-chave="${esc(chave)}"
+    return `<form class="bf-form" data-tipo="${tipo}" data-chave="${esc(chave)}"
         data-midia='${esc(JSON.stringify(tipo === "reel" ? {video: item.video_post} : {slides: item.slides_post}))}'>
-        <div class="bf-grid">
-          <label class="full">Legenda<textarea name="texto" rows="7">${esc(item.legenda || "")}</textarea></label>
+        <div class="mod-cab"><div><div class="eye">${tipo === "reel" ? "Reel" : "Carrossel"} · ${esc(d.data.split("-").reverse().join("/"))}</div><h3>${esc(item.titulo || "")}</h3></div><button type="button" class="x" data-fechar aria-label="Fechar">✕</button></div>
+        <div class="mod-corpo"><div class="bf-grid">
+          <label class="full">Legenda<textarea name="texto" rows="8">${esc(item.legenda || "")}</textarea></label>
           <label>Quando publicar
             <select name="modo">
               <option value="customScheduled">Em data e hora específicas</option>
@@ -195,56 +200,114 @@
             <select name="igTipo">${tipo === "reel"
               ? '<option value="reel">Reel</option><option value="story">Story</option>'
               : '<option value="post">Post (carrossel no feed)</option>'}</select></label>
-          ${tipo === "reel" ? `<label class="chk"><input type="checkbox" name="noFeed" checked> Mostrar o Reel também no feed</label>
-          <label>Capa do vídeo (segundo)<input type="number" name="capaS" min="0" step="0.1" value="${esc(capaS)}" placeholder="ex.: 2,2"></label>` : `<label>Texto alternativo dos slides<input name="altText" value="${esc(item.titulo || "")}"></label>`}
+          ${tipo === "reel" ? `<label>Capa do vídeo (segundo)<input type="number" name="capaS" min="0" step="0.1" value="${esc(capaS)}" placeholder="ex.: 2,2"></label>
+          <label class="chk full"><input type="checkbox" name="noFeed" checked> Mostrar o Reel também no feed</label>` : `<label>Texto alternativo dos slides<input name="altText" value="${esc(item.titulo || "")}"></label>`}
           <label class="full">Primeiro comentário (opcional)<textarea name="primeiroComentario" rows="2" placeholder="Ex.: hashtags extras ou um link"></textarea></label>
           <label>Colaboradores (até 5 @)<input name="colaboradores" placeholder="@perfil1 @perfil2"></label>
           <label>Localização (opcional)<input name="local" placeholder="Ex.: São Paulo"></label>
           <label class="chk"><input type="checkbox" name="ia"> Marcar como conteúdo feito com IA</label>
           <label class="chk"><input type="checkbox" name="lembrete"> Só me lembrar de postar (não publicar sozinho)</label>
           <label class="full senha" ${lerSenha() ? "hidden" : ""}>Senha do painel<input type="password" name="senha" autocomplete="current-password"></label>
-        </div>
-        <div class="bf-rodape"><span class="bf-msg" role="status"></span><button type="button" class="btn" data-bf-fechar>Cancelar</button><button type="submit" class="btn-prim">${reg ? "Enviar de novo" : "Enviar para o Buffer"}</button></div>
-      </form>
-    </div>`;
+        </div></div>
+        <div class="bf-rodape"><span class="bf-msg" role="status"></span><button type="button" class="btn" data-fechar>Cancelar</button><button type="submit" class="btn-prim">${reg ? "Enviar de novo" : "Enviar para o Buffer"}</button></div>
+      </form>`;
   }
+  function formConfig() {
+    const i = bufferInfo || {};
+    const primeira = !i.senhaDefinida;
+    return `<form class="cfg-form">
+        <div class="mod-cab"><div><div class="eye">Painel</div><h3>Configurações</h3></div><button type="button" class="x" data-fechar aria-label="Fechar">✕</button></div>
+        <div class="mod-corpo"><div class="bf-grid">
+          <div class="full cfg-st">
+            <span><i class="st ${i.configurado ? "postado" : "em-revisao"}"></i>Chave do Buffer: ${i.configurado ? `salva (termina em ${esc(i.chaveFinal)})` : "não configurada"}</span>
+            <span><i class="st ${i.armazenamento ? "postado" : "em-revisao"}"></i>Banco: ${i.armazenamento ? "conectado" : "não conectado"}</span>
+          </div>
+          <label class="full">Chave da API do Buffer<input name="bufferKey" autocomplete="off" spellcheck="false" placeholder="${i.configurado ? "Deixe em branco para manter a atual" : "Cole aqui a chave completa"}">
+            <small>Pegue em <a href="https://publish.buffer.com/settings/api" target="_blank" rel="noopener">publish.buffer.com/settings/api</a>. Copie a chave inteira, não a versão com pontinhos.</small></label>
+          ${primeira ? "" : `<label class="full">Senha atual do painel<input type="password" name="senha" autocomplete="current-password" value="${esc(lerSenha())}"></label>`}
+          <label class="full">${primeira ? "Crie a senha do painel" : "Nova senha (opcional)"}<input type="password" name="novaSenha" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></label>
+        </div></div>
+        <div class="bf-rodape"><span class="bf-msg" role="status"></span><button type="button" class="btn" data-fechar>Cancelar</button><button type="submit" class="btn-prim">Salvar</button></div>
+      </form>`;
+  }
+
+  // modal
+  const modal = document.createElement("div"); modal.className = "modal"; modal.hidden = true;
+  modal.innerHTML = `<div class="mod-caixa" role="dialog" aria-modal="true"></div>`;
+  document.body.appendChild(modal);
+  const caixa = modal.firstElementChild;
+  function abrirModal(html) {
+    caixa.innerHTML = html; modal.hidden = false; document.body.classList.add("travado");
+    const q = caixa.querySelector("[data-quando]"); if (q) q.hidden = caixa.querySelector("[name=modo]").value !== "customScheduled";
+    const f = caixa.querySelector("textarea,input:not([type=hidden])"); if (f && window.innerWidth > 700) f.focus();
+  }
+  function fecharModal() { modal.hidden = true; caixa.innerHTML = ""; document.body.classList.remove("travado"); }
+  modal.addEventListener("mousedown", e => { if (e.target === modal) fecharModal(); });
+  modal.addEventListener("click", e => { if (e.target.closest("[data-fechar]")) fecharModal(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !modal.hidden) fecharModal(); });
+  modal.addEventListener("change", e => {
+    if (e.target.name === "modo") e.target.form.querySelector("[data-quando]").hidden = e.target.value !== "customScheduled";
+  });
+  $("#config").onclick = () => abrirModal(formConfig());
+
   function lerSenha() { try { return localStorage.getItem("painelSenha") || ""; } catch (_) { return ""; } }
+  function gravarSenha(s) { try { s ? localStorage.setItem("painelSenha", s) : localStorage.removeItem("painelSenha"); } catch (_) {} }
   async function carregarBuffer() {
     try {
       const j = await (await fetch("api/buffer", {cache: "no-store"})).json();
       bufferInfo = j; estadoBuffer = j.estado || {};
     } catch (_) { bufferInfo = {erro: true}; }
+    const pend = bufferInfo && !bufferInfo.erro && (!bufferInfo.configurado || !bufferInfo.senhaDefinida);
+    $("#config").classList.toggle("alerta", !!pend);
   }
-  $("#det").addEventListener("change", e => {
-    if (e.target.name === "modo") e.target.form.querySelector("[data-quando]").hidden = e.target.value !== "customScheduled";
-  });
-  $("#det").addEventListener("submit", async e => {
-    const f = e.target.closest(".bf-form"); if (!f) return;
+  async function postar(corpo) {
+    const r = await fetch("api/buffer", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(corpo)});
+    const j = await r.json().catch(() => ({ok: false, erro: "Resposta inválida do servidor"}));
+    return {r, j};
+  }
+
+  modal.addEventListener("submit", async e => {
     e.preventDefault();
-    const msg = f.querySelector(".bf-msg"), btn = f.querySelector("[type=submit]");
+    const f = e.target, msg = f.querySelector(".bf-msg"), btn = f.querySelector("[type=submit]");
     const v = n => f.elements[n] ? f.elements[n].value : "";
     const ck = n => !!(f.elements[n] && f.elements[n].checked);
+    const erro = t => { msg.className = "bf-msg erro"; msg.textContent = t; btn.disabled = false; };
+
+    if (f.classList.contains("cfg-form")) {
+      const corpo = {acao: "config", senha: v("senha"), novaSenha: v("novaSenha"), bufferKey: v("bufferKey").trim()};
+      if (!corpo.novaSenha && !corpo.bufferKey) return erro("Preencha a chave ou a nova senha.");
+      btn.disabled = true; msg.className = "bf-msg"; msg.textContent = corpo.bufferKey ? "Conferindo a chave no Buffer…" : "Salvando…";
+      try {
+        const {j} = await postar(corpo);
+        if (!j.ok) return erro(j.erro || "Não deu certo.");
+        gravarSenha(corpo.novaSenha || corpo.senha);
+        await carregarBuffer();
+        msg.className = "bf-msg ok"; msg.textContent = "Salvo!";
+        setTimeout(fecharModal, 900);
+      } catch (err) { erro("Falha de conexão: " + err.message); }
+      return;
+    }
+
     const senha = v("senha") || lerSenha();
-    if (!senha) { f.querySelector(".senha").hidden = false; msg.textContent = "Digite a senha do painel."; return; }
+    if (!senha) { f.querySelector(".senha").hidden = false; return erro("Digite a senha do painel."); }
     const modo = v("modo");
     if (modo === "shareNow" && !confirm("Publicar agora no Instagram?")) return;
     const campos = {texto: v("texto"), modo, igTipo: v("igTipo"), noFeed: f.elements.noFeed ? ck("noFeed") : true,
       primeiroComentario: v("primeiroComentario"), colaboradores: v("colaboradores"), local: v("local"),
       ia: ck("ia"), lembrete: ck("lembrete"), altText: v("altText")};
-    if (modo === "customScheduled") { const q = new Date(v("quando")); if (isNaN(q)) { msg.textContent = "Escolha data e hora."; return; } campos.quando = q.toISOString(); }
+    if (modo === "customScheduled") { const q = new Date(v("quando")); if (isNaN(q)) return erro("Escolha data e hora."); campos.quando = q.toISOString(); }
     const cs = parseFloat(String(v("capaS")).replace(",", ".")); if (Number.isFinite(cs)) campos.capaMs = cs * 1000;
     const midia = JSON.parse(f.dataset.midia);
     btn.disabled = true; msg.className = "bf-msg"; msg.textContent = "Enviando…";
     try {
-      const r = await fetch("api/buffer", {method: "POST", headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({acao: "enviar", senha, chave: f.dataset.chave, tipo: f.dataset.tipo, campos, ...midia})});
-      const j = await r.json().catch(() => ({ok: false, erro: "Resposta inválida do servidor"}));
-      if (!j.ok) { msg.className = "bf-msg erro"; msg.textContent = j.erro || "Não deu certo."; if (r.status === 401) { try { localStorage.removeItem("painelSenha"); } catch (_) {} f.querySelector(".senha").hidden = false; } btn.disabled = false; return; }
-      try { localStorage.setItem("painelSenha", senha); } catch (_) {}
+      const {r, j} = await postar({acao: "enviar", senha, chave: f.dataset.chave, tipo: f.dataset.tipo, campos, ...midia});
+      if (!j.ok) { if (r.status === 401) { gravarSenha(""); f.querySelector(".senha").hidden = false; } return erro(j.erro || "Não deu certo."); }
+      gravarSenha(senha);
       estadoBuffer[f.dataset.chave] = j.registro;
-      if (!j.salvo) alert("Enviado ao Buffer, mas o armazenamento do painel não está configurado: a marcação de enviado não vai ficar salva.");
+      if (!j.salvo) alert("Enviado ao Buffer, mas o banco do painel não está conectado: a marcação de enviado não vai ficar salva.");
+      fecharModal();
       desenharMes(); if (cache[sel]) $("#det").innerHTML = render(cache[sel]);
-    } catch (err) { msg.className = "bf-msg erro"; msg.textContent = "Falha de conexão: " + err.message; btn.disabled = false; }
+    } catch (err) { erro("Falha de conexão: " + err.message); }
   });
 
   async function abrir(k, rolar) {
@@ -280,9 +343,7 @@
     const z = e.target.closest("[data-zoom]");
     if (z) { lb.innerHTML = `<img src="${z.src}" alt="">`; lb.hidden = false; return; }
     const ab = e.target.closest("[data-bf-abrir]");
-    if (ab) { const f = ab.closest(".bf-bloco").querySelector(".bf-form"); f.hidden = false; f.querySelector("[data-quando]").hidden = f.elements.modo.value !== "customScheduled"; ab.hidden = ab.classList.contains("btn-prim"); return; }
-    const fe = e.target.closest("[data-bf-fechar]");
-    if (fe) { const b = fe.closest(".bf-bloco"); b.querySelector(".bf-form").hidden = true; const p = b.querySelector(".btn-prim[data-bf-abrir]"); if (p) p.hidden = false; return; }
+    if (ab) { abrirModal(formBuffer(ab.dataset.bfAbrir)); return; }
     const dm = e.target.closest("[data-bf-desmarcar]");
     if (dm) {
       if (!confirm("Desmarcar como enviado? Isso não apaga o post no Buffer.")) return;

@@ -13,5 +13,7 @@ Status possíveis: rascunho, em-revisao, pronto (aprovado), agendado, postado.
 
 ## Envio para o Buffer
 `api/buffer.js` (função da Vercel) recebe o formulário do painel e cria o post no Buffer pela API GraphQL.
+A chave do Buffer e a senha do painel ficam no banco (hash `macena:config`; senha guardada como hash scrypt), salvas pela tela Configurações do painel.
+As variáveis `BUFFER_API_KEY` e `PAINEL_SENHA` na Vercel são só reserva, usadas enquanto o banco não tiver o valor.
 Variáveis na Vercel: `BUFFER_API_KEY`, `PAINEL_SENHA` e o armazenamento Upstash Redis (`KV_REST_API_URL`/`KV_REST_API_TOKEN`),
 que guarda o que já foi enviado. Só o Reel principal (com `video_post`) e o carrossel (com `slides_post`) têm o botão.
