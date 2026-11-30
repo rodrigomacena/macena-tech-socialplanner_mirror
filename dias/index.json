@@ -1,0 +1,177 @@
+{
+ "atualizado": "2026-11-30T12:25",
+ "dias": [
+  {
+   "data": "2026-11-26",
+   "titulo": "Primeiros posts: GEO e plano B do ChatGPT",
+   "reels": [
+    {
+     "titulo": "GEO: como sua marca aparece nas IAs",
+     "status": "em-revisao",
+     "principal": true
+    }
+   ],
+   "carrossel": {
+    "titulo": "O ChatGPT ficou 3h30 fora do ar: plano B de IA em 10 min",
+    "status": "postado"
+   },
+   "tendencias": 1
+  },
+  {
+   "data": "2026-11-27",
+   "titulo": "Black Friday e conversas indo a leilão",
+   "reels": [
+    {
+     "titulo": "Suas conversas com IA indo a leilão (Character.AI)",
+     "status": "postado",
+     "principal": true
+    },
+    {
+     "titulo": "Black Friday: esse desconto de 50% é real?",
+     "status": "pronto",
+     "principal": false
+    }
+   ],
+   "carrossel": {
+    "titulo": "Black Friday: 5 prompts de IA contra desconto falso",
+    "status": "postado"
+   },
+   "tendencias": 2
+  },
+  {
+   "data": "2026-11-28",
+   "titulo": "O ChatGPT pode ganhar o poder de ligar por você",
+   "reels": [
+    {
+     "titulo": "O ChatGPT pode ganhar o poder de ligar por você",
+     "status": "em-revisao",
+     "principal": true
+    },
+    {
+     "titulo": "O caminho da IA, do prompt à resposta",
+     "status": "postado",
+     "principal": false
+    },
+    {
+     "titulo": "O que é um prompt bom?",
+     "status": "em-revisao",
+     "principal": false
+    },
+    {
+     "titulo": "A IA tem memória? (com o Kenny)",
+     "status": "em-revisao",
+     "principal": false
+    },
+    {
+     "titulo": "O que é um agente de IA?",
+     "status": "em-revisao",
+     "principal": false
+    },
+    {
+     "titulo": "Por que a IA \"inventa\" coisas? (alucinação)",
+     "status": "em-revisao",
+     "principal": false
+    },
+    {
+     "titulo": "Mesma pergunta, respostas diferentes: por quê?",
+     "status": "em-revisao",
+     "principal": false
+    },
+    {
+     "titulo": "Como a IA \"lê\" uma imagem?",
+     "status": "em-revisao",
+     "principal": false
+    },
+    {
+     "titulo": "O que a IA faz com os dados que eu mando?",
+     "status": "em-revisao",
+     "principal": false
+    },
+    {
+     "titulo": "Por que a IA é tão educada (puxa-saco)?",
+     "status": "em-revisao",
+     "principal": false
+    },
+    {
+     "titulo": "A IA pode ter sentimentos?",
+     "status": "em-revisao",
+     "principal": false
+    },
+    {
+     "titulo": "A IA vai roubar meu emprego?",
+     "status": "em-revisao",
+     "principal": false
+    },
+    {
+     "titulo": "Por que a IA recusa alguns pedidos?",
+     "status": "em-revisao",
+     "principal": false
+    },
+    {
+     "titulo": "Quanta energia gasta uma pergunta pra IA?",
+     "status": "em-revisao",
+     "principal": false
+    },
+    {
+     "titulo": "Por que falar \"por favor\" pra IA pode ajudar?",
+     "status": "em-revisao",
+     "principal": false
+    },
+    {
+     "titulo": "Como saber se uma foto ou vídeo é IA?",
+     "status": "em-revisao",
+     "principal": false
+    },
+    {
+     "titulo": "Como a IA cria uma imagem do zero?",
+     "status": "em-revisao",
+     "principal": false
+    },
+    {
+     "titulo": "A IA pode ser hackeada com uma frase? (golpe do prompt)",
+     "status": "em-revisao",
+     "principal": false
+    },
+    {
+     "titulo": "Como a IA ajuda na logística da empresa (10 s)",
+     "status": "em-revisao",
+     "principal": false
+    }
+   ],
+   "carrossel": {
+    "titulo": "O ChatGPT pode ganhar o poder de ligar por você",
+    "status": "em-revisao"
+   },
+   "tendencias": 3
+  },
+  {
+   "data": "2026-11-29",
+   "titulo": "Robôs de IA estão ligando pra reservar mesa",
+   "reels": [
+    {
+     "titulo": "Robôs de IA ligando pra reservar mesa",
+     "status": "postado",
+     "principal": true
+    }
+   ],
+   "carrossel": null,
+   "tendencias": 3
+  },
+  {
+   "data": "2026-11-30",
+   "titulo": "Cyber Monday: a IA vai às compras",
+   "reels": [
+    {
+     "titulo": "Deixaria a IA comprar por você? 3 travas",
+     "status": "em-revisao",
+     "principal": true
+    }
+   ],
+   "carrossel": {
+    "titulo": "Seu negócio está pronto pro cliente que chega pela IA?",
+    "status": "em-revisao"
+   },
+   "tendencias": 3
+  }
+ ]
+}

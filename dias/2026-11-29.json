@@ -1,0 +1,64 @@
+{
+ "data": "2026-11-29",
+ "titulo": "Robôs de IA estão ligando pra reservar mesa",
+ "destaque": "ligando",
+ "resumo": "Domingo, tema leve e sem carrossel: assistentes de IA ligando sozinhos para restaurantes, com a dica do link de reserva.",
+ "tendencias": [
+  {
+   "titulo": "Robôs de IA lotam as linhas de restaurantes no Reino Unido",
+   "angulo": "Todo negócio com agenda vai receber essas ligações.",
+   "fonte": "The Guardian e Digital Trends, 28/11",
+   "url": "https://aienews.org/digest/2026-11-28/"
+  },
+  {
+   "titulo": "Os ajustes de privacidade do Gemini que valem conferir",
+   "angulo": "5 minutos de configuração no celular.",
+   "fonte": "Engadget, 28/11",
+   "url": "https://aienews.org/digest/2026-11-28/"
+  },
+  {
+   "titulo": "Samsung testa um modo Vision na câmera do Galaxy S27",
+   "angulo": "O celular vira um Google da vida real.",
+   "fonte": "TechJuice e Engadget, 28/11",
+   "url": "https://aienews.org/digest/2026-11-28/"
+  }
+ ],
+ "ideias": [
+  {
+   "titulo": "Liguei pro meu próprio negócio fingindo ser um robô",
+   "texto": "Teste ao vivo: o que a equipe responde quando a IA liga?"
+  },
+  {
+   "titulo": "9 coisas que eu não pergunto pro ChatGPT",
+   "texto": "Lista rápida com a regra de sempre validar a resposta."
+  },
+  {
+   "titulo": "Seu negócio está pronto pros robôs?",
+   "texto": "Checklist de 4 itens. Bom para carrossel de segunda."
+  }
+ ],
+ "reels": [
+  {
+   "id": "robos-restaurante",
+   "titulo": "Robôs de IA ligando pra reservar mesa",
+   "formato": "Reel narrado",
+   "duracao": 32.4,
+   "status": "postado",
+   "principal": true,
+   "horario": "19:00",
+   "roteiro": [
+    "Seu restaurante já recebeu ligação de um robô?",
+    "Na Inglaterra, isso já virou rotina. Assistentes de IA ligam sozinhos pra reservar mesa no lugar do cliente.",
+    "Só que as ligações não param, e tem dono pedindo pro robô nunca mais ligar.",
+    "Isso vai chegar aqui. E não é só restaurante, vale pra salão, clínica e oficina.",
+    "A dica de hoje é simples. Deixe um link de reserva fácil no Instagram e no Google.",
+    "Assim o robô reserva direto pelo link, e o seu telefone fica livre pra gente de verdade.",
+    "Salva esse vídeo e manda pra um amigo que tem negócio!"
+   ],
+   "legenda": "Na Inglaterra, assistentes de IA já ligam sozinhos pra reservar mesa, e tem restaurante pedindo pro robô parar.\n\nIsso vai chegar no Brasil, e não só em restaurante. Salão, clínica, oficina, qualquer negócio que vive de agenda.\n\nA saída mais simples é deixar um link de reserva fácil no Instagram e no Google. O robô reserva pelo link e o seu telefone fica livre pra atender gente de verdade.\n\nSalva pra lembrar e manda pra um amigo que tem negócio. Você já recebeu ligação de robô aí? Conta nos comentários.\n\n#inteligenciaartificial #ia #pequenosnegocios #empreendedorismo #dicasdeia",
+   "video": "midia/2026-11-29/robos-restaurante.mp4",
+   "capa": "midia/2026-11-29/robos-restaurante-capa.jpg"
+  }
+ ],
+ "carrossel": null
+}

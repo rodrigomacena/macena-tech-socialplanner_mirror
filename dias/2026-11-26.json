@@ -1,0 +1,44 @@
+{
+ "data": "2026-11-26",
+ "titulo": "Primeiros posts: GEO e plano B do ChatGPT",
+ "destaque": "plano B",
+ "resumo": "Estreia do perfil: o carrossel do plano B quando o ChatGPT cai (postado) e o primeiro Reel em motion sobre GEO.",
+ "tendencias": [
+  {
+   "titulo": "ChatGPT ficou cerca de 3h30 fora do ar",
+   "angulo": "Ter um plano B de IA em 10 minutos.",
+   "fonte": "",
+   "url": ""
+  }
+ ],
+ "ideias": [],
+ "reels": [
+  {
+   "id": "geo",
+   "titulo": "GEO: como sua marca aparece nas IAs",
+   "formato": "Reel motion",
+   "duracao": 31,
+   "status": "em-revisao",
+   "principal": true,
+   "legenda": "Você pergunta pro ChatGPT \"qual a melhor empresa do meu ramo na minha cidade\"... e a sua não aparece. 😬\n\nIsso tem nome: GEO (Generative Engine Optimization). É o trabalho de fazer a sua marca aparecer nas respostas das IAs, como ChatGPT, Gemini e Perplexity.\n\nAntes, o cliente via 10 links no Google e escolhia. Agora, a IA entrega 1 resposta pronta e escolhe por ele.\n\n4 passos pra começar:\n1️⃣ Responda no seu site as perguntas que o cliente faz, do jeito que ele fala\n2️⃣ Seja citado por outros: avaliações no Google, matérias, listas, parceiros\n3️⃣ Mesma informação em todo lugar: nome, serviço, cidade e contato iguais\n4️⃣ Teste toda semana nas IAs e anote o que mudou\n\nFaz o teste agora e me conta nos comentários: a sua empresa apareceu? 👇\n\nSalva pra fazer com calma e manda pra alguém que tem negócio.\n\n#GEO #InteligenciaArtificial #ChatGPT #MarketingDigital #Empreendedorismo #IAparaNegocios #SEO #Gemini #Perplexity #PequenasEmpresas",
+   "video": "midia/2026-11-26/geo.mp4",
+   "capa": "midia/2026-11-26/geo-capa.jpg"
+  }
+ ],
+ "carrossel": {
+  "titulo": "O ChatGPT ficou 3h30 fora do ar: plano B de IA em 10 min",
+  "status": "postado",
+  "postado_em": "2026-11-26 16:38",
+  "link": "https://www.instagram.com/p/DgN379KoMS7/",
+  "legenda": "",
+  "slides": [
+   "midia/2026-11-26/slide-1.jpg",
+   "midia/2026-11-26/slide-2.jpg",
+   "midia/2026-11-26/slide-3.jpg",
+   "midia/2026-11-26/slide-4.jpg",
+   "midia/2026-11-26/slide-5.jpg",
+   "midia/2026-11-26/slide-6.jpg",
+   "midia/2026-11-26/slide-7.jpg"
+  ]
+ }
+}

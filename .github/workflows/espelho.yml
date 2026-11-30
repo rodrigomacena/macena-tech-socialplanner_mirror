@@ -1,0 +1,19 @@
+# Copia este repositório para o repositório oficial da empresa a cada push na main.
+name: Copia para a prismalogic
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  espelho:
+    if: github.repository == 'rodrigomacena/macena-tech-socialplanner_mirror'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Enviar para rodrigomacena-prismalogic/macena.tech-socialplanner
+        env:
+          TOKEN: ${{ secrets.PRISMALOGIC_GITTOKEN }}
+        run: |
+          git push --force "https://x-access-token:${TOKEN}@github.com/rodrigomacena-prismalogic/macena.tech-socialplanner.git" HEAD:main

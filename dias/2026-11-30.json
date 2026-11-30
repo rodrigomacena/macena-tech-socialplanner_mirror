@@ -1,0 +1,81 @@
+{
+ "data": "2026-11-30",
+ "titulo": "Cyber Monday: a IA vai às compras",
+ "destaque": "vai às compras",
+ "resumo": "Reel sobre assistentes de IA que compram por você e as 3 travas antes de liberar. Segunda é dia de carrossel: o negócio pronto pro cliente que chega pela IA.",
+ "tendencias": [
+  {
+   "titulo": "Assistente da Meta que compra pelo WhatsApp",
+   "angulo": "A compra por IA já está no app que todo brasileiro usa.",
+   "fonte": "Lilach Bullock, 29/11",
+   "url": "https://www.lilachbullock.com/ai-news-this-week-for-small-business-29-november-2026/"
+  },
+  {
+   "titulo": "Lojas da Shopify recebendo pedidos direto do ChatGPT",
+   "angulo": "O cliente pode nem passar pelo seu site.",
+   "fonte": "Lilach Bullock, 29/11",
+   "url": "https://www.lilachbullock.com/ai-news-this-week-for-small-business-29-november-2026/"
+  },
+  {
+   "titulo": "OpenAI desliga hoje o Agent Builder e os prompts salvos",
+   "angulo": "Ferramenta muda: guarde seus melhores prompts fora dela.",
+   "fonte": "El Fondo, via Infobae",
+   "url": "https://www.el-fondo.com/pt/news/openai-encerrara-o-agent-builder-em-30-de-novembro"
+  }
+ ],
+ "ideias": [
+  {
+   "titulo": "Pedi pra IA comprar um presente de Natal com R$ 100",
+   "texto": "Teste real na tela, mostrando onde ela acerta e onde precisa de você."
+  },
+  {
+   "titulo": "A IA não telefona pra perguntar preço",
+   "texto": "Reel pra dono de negócio sobre deixar preço e prazo visíveis."
+  },
+  {
+   "titulo": "Seu prompt favorito pode sumir amanhã",
+   "texto": "Gancho no desligamento do Agent Builder, com a dica de guardar prompts numa nota."
+  }
+ ],
+ "reels": [
+  {
+   "id": "cyber-monday",
+   "titulo": "Deixaria a IA comprar por você? 3 travas",
+   "formato": "Reel narrado",
+   "duracao": 32.6,
+   "status": "em-revisao",
+   "principal": true,
+   "horario": "12:30",
+   "texto_capa": "Deixaria a IA comprar por você?",
+   "roteiro": [
+    "Você deixaria a IA fazer compras por você?",
+    "Hoje é Cyber Monday, e lá fora a IA já está indo às compras.",
+    "A Meta tem um assistente que compra pelo WhatsApp, e lojas já recebem pedidos direto do ChatGPT.",
+    "Antes de liberar, coloque três travas.",
+    "Primeiro, um limite de gasto. Segundo, a IA sempre pede sua aprovação antes de pagar. Terceiro, confira se a loja existe mesmo.",
+    "Assim a IA pesquisa e compara, mas quem decide é você.",
+    "Salva esse vídeo e manda pra quem vive comprando online!"
+   ],
+   "legenda": "Você deixaria a IA fazer compras por você?\n\nHoje é Cyber Monday, e lá fora a IA já está indo às compras. A Meta tem um assistente que compra pelo WhatsApp no Reino Unido, e lojas da Shopify já recebem pedidos direto do ChatGPT.\n\nAntes de liberar qualquer assistente pra comprar no seu nome, coloque três travas:\n1. Limite de gasto\n2. Aprovação antes de pagar\n3. Conferir se a loja existe mesmo (CNPJ, avaliações, site com cadeado)\n\nA IA pesquisa e compara. Quem decide é você.\n\nSalva pra lembrar e manda pra quem vive comprando online. Você deixaria? Conta aqui.\n\n#inteligenciaartificial #ia #cybermonday #comprasonline #dicasdeia",
+   "video": "midia/2026-11-30/cyber-monday.mp4",
+   "capa": "midia/2026-11-30/cyber-monday-capa.jpg"
+  }
+ ],
+ "carrossel": {
+  "titulo": "Seu negócio está pronto pro cliente que chega pela IA?",
+  "status": "em-revisao",
+  "horario": "19:00",
+  "legenda": "Seu negócio está pronto pro cliente que chega pela IA?\n\nCada vez mais gente pede pro ChatGPT, pro Gemini ou pra Meta AI indicar onde comprar. Lá fora, loja já recebe pedido direto do chat. E a IA indica quem ela consegue entender.\n\nSão 5 ajustes pra fazer essa semana, cada um com um prompt pronto pra copiar:\n1. Preço e prazo à vista\n2. Perfil do Google completo\n3. Respostas pras dúvidas do cliente\n4. Avaliações de verdade\n5. Compra em um clique\n\nQuantos desses o seu negócio já tem? Conta nos comentários.\nSalva pra fazer com calma e manda pra quem tem negócio.\n\n#inteligenciaartificial #pequenosnegocios #empreendedorismo #vendasonline #macenatech",
+  "slides": [
+   "midia/2026-11-30/slide-1.jpg",
+   "midia/2026-11-30/slide-2.jpg",
+   "midia/2026-11-30/slide-3.jpg",
+   "midia/2026-11-30/slide-4.jpg",
+   "midia/2026-11-30/slide-5.jpg",
+   "midia/2026-11-30/slide-6.jpg",
+   "midia/2026-11-30/slide-7.jpg",
+   "midia/2026-11-30/slide-8.jpg"
+  ]
+ },
+ "notas": "Ranking da semana: Reels alcançaram em média 1.676 pessoas e carrosséis 170, cerca de 10 vezes mais."
+}

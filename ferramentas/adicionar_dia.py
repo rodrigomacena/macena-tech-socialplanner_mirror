@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Adiciona (ou atualiza) um dia no calendário do @macena.tech.
+
+Uso:  python3 ferramentas/adicionar_dia.py pauta.json [pauta2.json ...]
+      python3 ferramentas/adicionar_dia.py --indice      (só refaz dias/index.json)
+
+O arquivo de pauta é o JSON do dia (formato em ferramentas/exemplo-pauta.json).
+Campos terminados em "_fonte" apontam para arquivos em /mnt/project-files: o script
+gera versões leves para a web em midia/<data>/ e troca o campo pelo caminho final.
+  reels[].video_fonte   -> reels[].video  (MP4 720p, ~3-6 MB)
+  reels[].capa_fonte    -> reels[].capa   (JPG). Sem capa, tira um quadro do vídeo.
+  carrossel.slides_fonte (pasta com slide-N.png) -> carrossel.slides [JPG]
+Dados de status: rascunho | em-revisao | pronto | agendado | postado
+"""
+import json, os, re, subprocess, sys, glob
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DIAS = os.path.join(RAIZ, "dias")
+MIDIA = os.path.join(RAIZ, "midia")
+
+
+def sh(*args):
+    subprocess.run(args, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+
+
+def slug(s):
+    s = re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
+    return s[:40] or "item"
+
+
+def video_web(src, dst):
+    sh("ffmpeg", "-y", "-i", src, "-vf", "scale=720:-2", "-c:v", "libx264", "-preset", "veryfast",
+       "-crf", "28", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", dst)
+
+
+def imagem_web(src, dst, largura):
+    sh("ffmpeg", "-y", "-i", src, "-vf", f"scale={largura}:-2", "-q:v", "4", dst)
+
+
+def quadro(src, dst, seg=1.5):
+    sh("ffmpeg", "-y", "-ss", str(seg), "-i", src, "-frames:v", "1", "-vf", "scale=540:-2", "-q:v", "4", dst)
+
+
+def processar(p):
+    data = p["data"]
+    pasta = os.path.join(MIDIA, data)
+    os.makedirs(pasta, exist_ok=True)
+    rel = lambda f: os.path.relpath(f, RAIZ)
+    for i, r in enumerate(p.get("reels", [])):
+        nome = r.get("id") or slug(r.get("titulo", f"reel-{i+1}"))
+        r["id"] = nome
+        if r.get("video_fonte"):
+            dst = os.path.join(pasta, nome + ".mp4")
+            video_web(r.pop("video_fonte"), dst)
+            r["video"] = rel(dst)
+        if r.get("capa_fonte"):
+            dst = os.path.join(pasta, nome + "-capa.jpg")
+            imagem_web(r.pop("capa_fonte"), dst, 540)
+            r["capa"] = rel(dst)
+        elif r.get("video") and not r.get("capa"):
+            dst = os.path.join(pasta, nome + "-capa.jpg")
+            quadro(os.path.join(RAIZ, r["video"]), dst, r.get("capa_segundo", 1.5))
+            r["capa"] = rel(dst)
+    c = p.get("carrossel")
+    if c and c.get("slides_fonte"):
+        src = c.pop("slides_fonte")
+        arqs = sorted(glob.glob(os.path.join(src, "slide-*.png")),
+                      key=lambda f: int(re.findall(r"(\d+)", os.path.basename(f))[0]))
+        c["slides"] = []
+        for n, f in enumerate(arqs, 1):
+            dst = os.path.join(pasta, f"slide-{n}.jpg")
+            imagem_web(f, dst, 1080)
+            c["slides"].append(rel(dst))
+    with open(os.path.join(DIAS, data + ".json"), "w", encoding="utf-8") as fh:
+        json.dump(p, fh, ensure_ascii=False, indent=1)
+    print("ok", data)
+
+
+def indice():
+    itens = []
+    for f in sorted(glob.glob(os.path.join(DIAS, "????-??-??.json"))):
+        d = json.load(open(f, encoding="utf-8"))
+        reels = d.get("reels", [])
+        c = d.get("carrossel")
+        itens.append({
+            "data": d["data"],
+            "titulo": d.get("titulo", ""),
+            "reels": [{"titulo": r.get("titulo", ""), "status": r.get("status", "em-revisao"), "principal": r.get("principal", False)} for r in reels],
+            "carrossel": ({"titulo": c.get("titulo", ""), "status": c.get("status", "em-revisao")} if c else None),
+            "tendencias": len(d.get("tendencias", [])),
+        })
+    with open(os.path.join(DIAS, "index.json"), "w", encoding="utf-8") as fh:
+        json.dump({"atualizado": __import__("datetime").datetime.now(__import__("zoneinfo").ZoneInfo("America/Sao_Paulo")).isoformat(timespec="minutes"), "dias": itens}, fh, ensure_ascii=False, indent=1)
+    print("indice:", len(itens), "dias")
+
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    for a in args:
+        if a != "--indice":
+            processar(json.load(open(a, encoding="utf-8")))
+    indice()
