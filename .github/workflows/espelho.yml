@@ -1,4 +1,5 @@
 # Copia este repositório para o repositório oficial da empresa a cada push na main.
+# A pasta .github não vai junto (o token da empresa não precisa de permissão de workflows).
 name: Copia para a prismalogic
 on:
   push:
@@ -11,9 +12,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          persist-credentials: false
       - name: Enviar para rodrigomacena-prismalogic/macena.tech-socialplanner
         env:
           TOKEN: ${{ secrets.PRISMALOGIC_GITTOKEN }}
         run: |
-          git push --force "https://x-access-token:${TOKEN}@github.com/rodrigomacena-prismalogic/macena.tech-socialplanner.git" HEAD:main
+          if [ -z "$TOKEN" ]; then echo "::error::Falta o secret PRISMALOGIC_GITTOKEN"; exit 1; fi
+          git config user.name "Claude"
+          git config user.email "noreply@anthropic.com"
+          git checkout --orphan publicar
+          git rm -r -q --cached .github
+          git commit -q -m "$(git log -1 --format=%s main)"
+          git push --force "https://x-access-token:${TOKEN}@github.com/rodrigomacena-prismalogic/macena.tech-socialplanner.git" publicar:main 2>&1 | sed "s#${TOKEN}#***#g"
+          exit ${PIPESTATUS[0]}
