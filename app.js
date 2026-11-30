@@ -48,7 +48,42 @@
         <span class="topo-dia"><span class="n">${d.getDate()}</span>${noBuffer ? '<span class="bf" title="Já enviado ao Buffer">Buffer</span>' : ""}</span>${info ? `<span class="tt">${esc(info.titulo)}</span><div class="marcas">${marcas}</div>` : ""}</button>`;
     }
     $("#dias").innerHTML = html;
+    desenharStats();
   }
+
+  function desenharStats() {
+    const pref = `${ano}-${String(mes + 1).padStart(2, "0")}-`;
+    const dias = Object.values(indice).filter(d => d.data.startsWith(pref));
+    const reels = dias.flatMap(d => d.reels || []);
+    const carr = dias.filter(d => d.carrossel).map(d => d.carrossel);
+    const postados = [...reels, ...carr].filter(x => x.status === "postado").length;
+    const revisar = [...reels, ...carr].filter(x => x.status === "em-revisao" || x.status === "rascunho").length;
+    const noBuffer = Object.keys(estadoBuffer).filter(k => k.startsWith(pref)).length;
+    const pl = (n, s, p) => `${n} ${n === 1 ? s : p}`;
+    const st = (n, cls, t, sub) => `<div class="stat"><div class="num ${cls}">${n}</div><div style="min-width:0"><b>${t}</b><small>${sub}</small></div></div>`;
+    $("#stats").innerHTML =
+      st(dias.length, "m", "Dias com pauta", `em ${MESES[mes]}`) +
+      st(reels.length, "r", "Reels", pl(reels.filter(r => r.principal).length, "do dia", "do dia") + ` · ${reels.filter(r => !r.principal).length} extras`) +
+      st(carr.length, "c", "Carrosséis", pl(postados, "post publicado", "posts publicados")) +
+      st(noBuffer, "o", "No Buffer", revisar ? pl(revisar, "item em revisão", "itens em revisão") : "nada pendente de revisão");
+  }
+
+  // saudação e tema
+  (() => {
+    const h = new Date().getHours();
+    $("#ola").textContent = `${h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"}, Rodrigo!`;
+    const d = new Date();
+    $("#hojeTxt").textContent = `${SEM_LONGO[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`;
+    const bt = $("#tema");
+    const rotulo = () => bt.textContent = document.documentElement.dataset.theme === "light" ? "Tema escuro" : "Tema claro";
+    rotulo();
+    bt.onclick = () => {
+      const novo = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = novo;
+      try { localStorage.setItem("tema", novo); } catch (_) {}
+      rotulo();
+    };
+  })();
 
   $("#dias").addEventListener("click", e => {
     const b = e.target.closest(".dia"); if (!b) return;
@@ -228,7 +263,7 @@
         if (sel === k) det.innerHTML = render(cache[k]);
       } catch (e) { det.innerHTML = `<div class="card"><p class="lead">Não consegui abrir este dia.</p></div>`; }
     }
-    if (rolar && window.innerWidth <= 980) det.scrollIntoView({behavior: "smooth", block: "start"});
+    if (rolar && window.innerWidth <= 1100) det.scrollIntoView({behavior: "smooth", block: "start"});
   }
 
   // copiar legenda, ampliar slide, tocar outros vídeos
