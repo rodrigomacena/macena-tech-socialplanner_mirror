@@ -33,6 +33,40 @@
     if (sel && sel.startsWith(chaveMes)) pintarDetalhe();
   }
   const chaveB = (data, id) => `${data}:${id}`;
+  // Liga cada post do Buffer ao Reel/carrossel da pauta: pelo id salvo ao enviar pelo painel ou pelo começo da legenda.
+  const norm = t => String(t || "").toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "");
+  let ligacao = {porChave: {}, usados: new Set(), porPost: {}};
+  function ligar() {
+    const todos = Object.values(postsBuf).flat(), porId = {};
+    todos.forEach(p => porId[p.id] = p);
+    const porChave = {}, usados = new Set();
+    const itens = [];
+    Object.values(indice).forEach(d => {
+      (d.reels || []).forEach(r => r.id && itens.push({chave: chaveB(d.data, r.id), leg: r.leg}));
+      if (d.carrossel) itens.push({chave: chaveB(d.data, "carrossel"), leg: d.carrossel.leg});
+    });
+    itens.forEach(it => {
+      const reg = estadoBuffer[it.chave];
+      if (reg && porId[reg.postId]) { porChave[it.chave] = porId[reg.postId]; usados.add(reg.postId); }
+    });
+    itens.forEach(it => {
+      if (porChave[it.chave]) return;
+      const a = norm(it.leg).slice(0, 40); if (a.length < 15) return;
+      const p = todos.find(x => { if (usados.has(x.id)) return false; const t = norm(x.texto); return t.startsWith(a) || (t.length >= 20 && a.startsWith(t)); });
+      if (p) { porChave[it.chave] = p; usados.add(p.id); }
+    });
+    const porPost = {};
+    Object.entries(porChave).forEach(([ch, p]) => porPost[p.id] = ch.endsWith(":carrossel") ? "Carrossel" : "Reel");
+    ligacao = {porChave, usados, porPost};
+  }
+  const avulsosDoDia = k => postsDoDia(k).filter(p => !ligacao.usados.has(p.id));
+  // selo do Buffer: publicado / agendado / rascunho / erro, com horário
+  function selo(p, curto) {
+    if (!p) return "";
+    const dd = quandoPost(p), dia = curto ? "" : `${String(dd.getDate()).padStart(2, "0")}/${String(dd.getMonth() + 1).padStart(2, "0")} `;
+    const ic = {sent: "✓", scheduled: "◷", sending: "◷", draft: "✎", needs_approval: "✎", error: "!"}[p.status] || "•";
+    return `<span class="selo ${p.status}" title="Buffer: ${(BST[p.status] || [])[1] || p.status}">${ic} ${p.status === "draft" ? "rascunho" : dia + horaPost(p)}</span>`;
+  }
   const fmtData = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString("pt-BR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"}).replace(",", " às"); };
 
   $("#semana").innerHTML = SEM.map(s => `<div>${s}</div>`).join("");
@@ -43,6 +77,7 @@
   }
 
   function desenharMes(semBuscar) {
+    ligar();
     $("#mes").textContent = `${MESES[mes]} ${ano}`;
     const primeiro = new Date(ano, mes, 1);
     const inicio = new Date(primeiro);
@@ -56,18 +91,27 @@
       const k = iso(d), info = indice[k];
       const bps = postsDoDia(k);
       const cls = ["dia", d.getMonth() !== mes && "fora", k === hoje && "hoje", k === sel && "sel", !info && !bps.length && "vazio"].filter(Boolean).join(" ");
-      let marcas = "";
+      // em cima: o que a pauta recomenda; embaixo: o que está no Buffer
+      let rec = "";
       if (info) {
-        if (info.reels.length) {
-          const st = piorStatus(info.reels.map(r => r.status));
-          marcas += `<div class="mk r"><i class="m reel"></i><span>${info.reels.length > 1 ? info.reels.length + " Reels" : "Reel"}</span><i class="st ${st}" title="${STATUS[st]||st}"></i></div>`;
-        }
-        if (info.carrossel) marcas += `<div class="mk c"><i class="m carr"></i><span>Carrossel</span><i class="st ${info.carrossel.status}" title="${STATUS[info.carrossel.status]||""}"></i></div>`;
+        const extras = info.reels.filter(r => !r.principal).length;
+        const linha = (tipo, rot, chave, st, envio) => {
+          const p = chave && ligacao.porChave[chave];
+          return `<div class="it ${tipo}${p ? " feito" : ""}"${envio ? ` draggable="true" data-arrasta="${esc(chave)}" title="Arraste para a parte do Buffer de um dia para agendar"` : ""}>${envio ? '<i class="pega"></i>' : ""}<span>${rot}</span>${p ? '<i class="ok" title="Já está no Buffer">✓</i>' : `<i class="st ${st}" title="${STATUS[st] || st}"></i>`}</div>`;
+        };
+        info.reels.filter(r => r.principal).forEach(r => rec += linha("r", "Reel", chaveB(k, r.id), r.status, r.envio));
+        if (info.carrossel) rec += linha("c", "Carrossel", chaveB(k, "carrossel"), info.carrossel.status, info.carrossel.envio);
+        if (extras) rec += `<div class="it mais" title="${extras} ${extras === 1 ? "vídeo extra" : "vídeos extras"} (veja no detalhe do dia)"><span>+${extras} ${extras === 1 ? "extra" : "extras"}</span></div>`;
       }
-      const noBuffer = bps.length || Object.keys(estadoBuffer).some(x => x.startsWith(k + ":"));
-      const bufHtml = bps.slice(0, 2).map(p => `<div class="mk b" title="Buffer: ${(BST[p.status] || [])[1] || p.status}"><i class="st ${(BST[p.status] || ["rascunho"])[0]}"></i><span>${horaPost(p)} · ${esc((p.texto || "Post").split("\n")[0])}</span></div>`).join("") + (bps.length > 2 ? `<div class="mk b"><span>+${bps.length - 2} no Buffer</span></div>` : "");
-      html += `<button class="${cls}" data-d="${k}" ${info || bps.length ? "" : 'tabindex="-1"'} aria-label="${d.getDate()} de ${MESES[d.getMonth()]}${info ? ": " + esc(info.titulo) : ""}">
-        <span class="topo-dia"><span class="n">${d.getDate()}</span>${noBuffer ? '<span class="bf" title="Já enviado ao Buffer">Buffer</span>' : ""}</span>${info ? `<span class="tt">${esc(info.titulo)}</span>` : ""}${info || bufHtml ? `<div class="marcas">${marcas}${bufHtml}</div>` : ""}</button>`;
+      const buf = bps.slice(0, 3).map(p => {
+        const tipo = ligacao.porPost[p.id];
+        return `<div class="it b ${tipo === "Carrossel" ? "c" : tipo ? "r" : "ig"}" title="${tipo || "Post feito fora da pauta"} · ${esc((p.texto || "").split("\n")[0])}">${selo(p, true)}</div>`;
+      }).join("") + (bps.length > 3 ? `<div class="it mais"><span>+${bps.length - 3}</span></div>` : "");
+      const dentro = d.getMonth() === mes;
+      html += `<div class="${cls}" role="button" data-d="${k}" tabindex="${info || bps.length ? 0 : -1}" aria-label="${d.getDate()} de ${MESES[d.getMonth()]}${info ? ": " + esc(info.titulo) : ""}">
+        <span class="topo-dia"><span class="n">${d.getDate()}</span></span>
+        <div class="rec">${info ? `<span class="tt">${esc(info.titulo)}</span>` : ""}${rec}</div>
+        ${dentro ? `<div class="buf${bps.length ? "" : " vaz"}"><span class="buf-t">Buffer</span>${buf}</div>` : ""}</div>`;
     }
     $("#dias").innerHTML = html;
     desenharStats();
@@ -114,9 +158,41 @@
   })();
 
   $("#dias").addEventListener("click", e => {
-    const b = e.target.closest(".dia"); if (!b) return;
+    const b = e.target.closest(".dia"); if (!b || b.classList.contains("vazio")) return;
     abrir(b.dataset.d, true);
   });
+  $("#dias").addEventListener("keydown", e => {
+    if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("dia")) { e.preventDefault(); e.target.click(); }
+  });
+  // arrastar um Reel/carrossel até um dia abre o envio ao Buffer já com aquela data
+  let arrastando = null;
+  $("#dias").addEventListener("dragstart", e => {
+    const it = e.target.closest("[data-arrasta]"); if (!it) return;
+    arrastando = it.dataset.arrasta; e.dataTransfer.effectAllowed = "copy"; e.dataTransfer.setData("text/plain", arrastando);
+    document.body.classList.add("arrastando");
+  });
+  $("#dias").addEventListener("dragend", () => { arrastando = null; document.body.classList.remove("arrastando"); document.querySelectorAll(".dia.alvo").forEach(x => x.classList.remove("alvo")); });
+  $("#dias").addEventListener("dragover", e => {
+    const c = e.target.closest(".dia"); if (!arrastando || !c || !c.querySelector(".buf")) return;
+    if (c.dataset.d < hojeISO()) return; // dia que já passou não recebe
+    e.preventDefault(); e.dataTransfer.dropEffect = "copy";
+    document.querySelectorAll(".dia.alvo").forEach(x => x !== c && x.classList.remove("alvo")); c.classList.add("alvo");
+  });
+  $("#dias").addEventListener("drop", e => {
+    const c = e.target.closest(".dia"); if (!arrastando || !c || c.dataset.d < hojeISO()) return;
+    e.preventDefault(); const chave = arrastando, alvo = c.dataset.d;
+    c.classList.remove("alvo"); abrirEnvio(chave, alvo);
+  });
+  async function abrirEnvio(chave, dataAlvo) {
+    const [data, id] = [chave.slice(0, 10), chave.slice(11)];
+    try { cache[data] = cache[data] || await (await fetch(`dias/${data}.json`, {cache: "no-cache"})).json(); }
+    catch (_) { return alert("Não consegui abrir esse item."); }
+    const d = cache[data];
+    const item = id === "carrossel" ? d.carrossel : (d.reels || []).find(r => r.id === id);
+    if (!item) return;
+    itensBuffer[chave] = {d, item, tipo: id === "carrossel" ? "carrossel" : "reel"};
+    abrirModal(formBuffer(chave, dataAlvo));
+  }
   $("#ant").onclick = () => { mes--; if (mes < 0) { mes = 11; ano--; } desenharMes(); };
   $("#prox").onclick = () => { mes++; if (mes > 11) { mes = 0; ano++; } desenharMes(); };
   $("#hoje").onclick = () => abrir(hojeISO(), true);
@@ -145,7 +221,7 @@
           ${r.roteiro && r.roteiro.length ? `<div><div class="eye" style="margin-bottom:8px">roteiro narrado</div><div class="roteiro">${r.roteiro.map(l => `<p>${esc(l)}</p>`).join("")}</div></div>` : ""}
           ${r.legenda ? copiavel(r.legenda, "legenda do reel") : ""}
         </div>
-      </div>${grande && d && r.video_post ? blocoBuffer(d, r, "reel") : ""}</div>`;
+      </div>${d ? blocoBuffer(d, r, "reel") : ""}</div>`;
   }
 
   function render(d) {
@@ -170,7 +246,7 @@
         ${c.nota ? `<p class="lead" style="margin-top:10px">${esc(c.nota)}</p>` : ""}
         ${c.link ? `<p style="margin:10px 0 0"><a href="${esc(c.link)}" target="_blank" rel="noopener">Ver no Instagram ↗</a></p>` : ""}
         ${c.legenda ? `<div style="margin-top:14px">${copiavel(c.legenda, "legenda do carrossel")}</div>` : ""}
-        ${c.slides_post ? blocoBuffer(d, c, "carrossel") : ""}
+        ${blocoBuffer(d, c, "carrossel")}
       </div>`;
     } else if (princ.length) {
       h += `<div class="card"><span class="eye">carrossel</span><p class="lead" style="margin-top:8px">Sem carrossel neste dia. Eles saem 2 a 3 vezes por semana.</p></div>`;
@@ -186,9 +262,9 @@
   // ---------- Buffer ----------
   const MODOS = {addToQueue: "Na fila do Buffer", shareNext: "No próximo horário livre", customScheduled: "Agendado", shareNow: "Publicado agora", rascunho: "Salvo como rascunho"};
   const itensBuffer = {};
-  function valorPadraoHora(d, item) {
+  function valorPadraoHora(d, item, dataAlvo) {
     const h = (item.horario || (item.slides ? "19:00" : "12:30")).padStart(5, "0");
-    let v = `${d.data}T${h}`;
+    let v = `${dataAlvo || d.data}T${h}`;
     if (new Date(v) < new Date(Date.now() + 15 * 60000)) {
       const t = new Date(Date.now() + 60 * 60000); t.setMinutes(Math.ceil(t.getMinutes() / 15) * 15, 0, 0);
       v = `${iso(t)}T${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`;
@@ -198,15 +274,20 @@
   function blocoBuffer(d, item, tipo) {
     const id = tipo === "reel" ? item.id : "carrossel";
     const chave = chaveB(d.data, id);
-    itensBuffer[chave] = {d, item, tipo};
-    const reg = estadoBuffer[chave];
+    const podeEnviar = tipo === "reel" ? !!item.video_post : !!item.slides_post;
+    if (podeEnviar) itensBuffer[chave] = {d, item, tipo};
+    const p = ligacao.porChave[chave], reg = estadoBuffer[chave];
+    const acoes = `<div class="bf-acoes"><a href="https://publish.buffer.com" target="_blank" rel="noopener">Abrir o Buffer ↗</a>${podeEnviar ? `<button class="lnk" data-bf-abrir="${esc(chave)}">Enviar de novo</button>` : ""}${reg ? `<button class="lnk" data-bf-desmarcar="${esc(chave)}">Desmarcar</button>` : ""}</div>`;
+    if (p) {
+      const frase = {sent: `Publicado no Instagram em ${fmtData(p.sentAt || p.dueAt)}`, scheduled: `Agendado no Buffer para ${fmtData(p.dueAt)}`, sending: "Sendo publicado agora",
+        draft: "Salvo como rascunho no Buffer", needs_approval: "No Buffer, aguardando aprovação", error: "O Buffer não conseguiu publicar"}[p.status] || "No Buffer";
+      return `<div class="bf-bloco"><div class="bf-ok ${p.status}"><div><b>${frase}</b>${p.erro ? `<br>${esc(p.erro)}` : ""}</div>${acoes}</div></div>`;
+    }
     if (reg) return `<div class="bf-bloco"><div class="bf-ok">
-        <div><b>Enviado ao Buffer</b> em ${fmtData(reg.enviadoEm)} · ${MODOS[reg.modo] || reg.modo}${reg.modo === "customScheduled" && reg.dueAt ? " para " + fmtData(reg.dueAt) : ""}${reg.igTipo ? " · " + ({reel: "Reel", post: "Post", story: "Story"}[reg.igTipo] || reg.igTipo) : ""}</div>
-        <div class="bf-acoes"><a href="https://publish.buffer.com" target="_blank" rel="noopener">Abrir o Buffer ↗</a><button class="lnk" data-bf-abrir="${esc(chave)}">Enviar de novo</button><button class="lnk" data-bf-desmarcar="${esc(chave)}">Desmarcar</button></div>
-      </div></div>`;
-    return `<div class="bf-bloco"><button class="btn-prim" data-bf-abrir="${esc(chave)}">Enviar para o Buffer</button></div>`;
+        <div><b>Enviado ao Buffer</b> em ${fmtData(reg.enviadoEm)} · ${MODOS[reg.modo] || reg.modo}${reg.modo === "customScheduled" && reg.dueAt ? " para " + fmtData(reg.dueAt) : ""}</div>${acoes}</div></div>`;
+    return podeEnviar ? `<div class="bf-bloco"><button class="btn-prim" data-bf-abrir="${esc(chave)}">Enviar para o Buffer</button><span class="dica">ou arraste o item no calendário até o dia em que quer postar</span></div>` : "";
   }
-  function formBuffer(chave) {
+  function formBuffer(chave, dataAlvo) {
     const {d, item, tipo} = itensBuffer[chave];
     const reg = estadoBuffer[chave];
     const capaS = item.capa_segundo != null ? item.capa_segundo : "";
@@ -223,7 +304,7 @@
               <option value="shareNow">Publicar agora</option>
               <option value="rascunho">Só salvar como rascunho</option>
             </select></label>
-          <label data-quando>Data e hora (Brasília)<input type="datetime-local" name="quando" value="${valorPadraoHora(d, item)}"></label>
+          <label data-quando>Data e hora (Brasília)<input type="datetime-local" name="quando" value="${valorPadraoHora(d, item, dataAlvo)}"></label>
           <label>Formato no Instagram
             <select name="igTipo">${tipo === "reel"
               ? '<option value="reel">Reel</option><option value="story">Story</option>'
@@ -338,29 +419,18 @@
   });
 
   function cartaoBuffer(k) {
-    const ps = postsDoDia(k), erro = postsBufErro[k.slice(0, 7)];
+    const ps = avulsosDoDia(k), erro = postsBufErro[k.slice(0, 7)];
     if (!ps.length && !(erro && erro !== "carregando")) return "";
-    const itens = ps.map(p => {
-      const [cls, rot] = BST[p.status] || ["rascunho", p.status];
-      return `<li><div class="bp-thumb">${p.thumb ? `<img src="${esc(p.thumb)}" alt="" loading="lazy">` : ""}</div>
-        <div class="bp-txt"><div class="meta"><span class="pill ${cls}">${rot}</span><span class="pill">${p.status === "sent" ? "publicado às" : "às"} ${horaPost(p)}</span></div>
-        <p>${esc(p.texto || "(sem legenda)")}</p>${p.erro ? `<p class="bp-erro">${esc(p.erro)}</p>` : ""}</div></li>`;
-    }).join("");
-    return `<div class="card"><div class="sec-t"><span class="eye">no Buffer (${ps.length})</span><a href="https://publish.buffer.com" target="_blank" rel="noopener">Abrir o Buffer ↗</a></div>
-      ${ps.length ? `<ul class="bp">${itens}</ul>` : `<p class="lead">Não consegui ler os posts do Buffer: ${esc(erro)}</p>`}</div>`;
+    if (!ps.length) return `<div class="card"><p class="lead">Não consegui ler os posts do Buffer: ${esc(erro)}</p></div>`;
+    return `<div class="card"><div class="sec-t"><span class="eye">Outros posts do dia no Instagram (${ps.length})</span><a href="https://publish.buffer.com" target="_blank" rel="noopener">Abrir o Buffer ↗</a></div>
+      <div class="outros">${ps.map(p => `<div class="outro bp-item">${p.thumb ? `<img src="${esc(p.thumb)}" alt="" loading="lazy">` : `<div class="bp-vazio"></div>`}
+        <span>${selo(p, true)}</span><span class="bp-leg">${esc((p.texto || "").split("\n")[0] || "Feito direto no Instagram")}</span></div>`).join("")}</div></div>`;
   }
   function pintarDetalhe() {
     const k = sel; if (!k) return;
     const dt = parse(k);
-    let h = cache[k] ? render(cache[k]) : `<div class="card vazio-det"><div class="eye">${SEM_LONGO[dt.getDay()]}, ${dt.getDate()} de ${MESES[dt.getMonth()]}</div><h2>${postsDoDia(k).length ? "Só posts do Buffer" : "Nada programado"}</h2><p class="lead">A pauta chega todo dia por volta das 7h. Os dias com conteúdo mostram as etiquetas de Reel e Carrossel.</p></div>`;
-    const cb = cartaoBuffer(k);
-    if (cb) h = cache[k] ? insereDepoisDoTopo(h, cb) : h + cb;
-    $("#det").innerHTML = h;
-  }
-  // o cartão do Buffer entra logo depois do cartão de título do dia
-  function insereDepoisDoTopo(h, cb) {
-    const i = h.indexOf('<div class="card">', 10);
-    return i > 0 ? h.slice(0, i) + cb + h.slice(i) : h + cb;
+    const h = cache[k] ? render(cache[k]) : `<div class="card vazio-det"><div class="eye">${SEM_LONGO[dt.getDay()]}, ${dt.getDate()} de ${MESES[dt.getMonth()]}</div><h2>${postsDoDia(k).length ? "Sem pauta neste dia" : "Nada programado"}</h2><p class="lead">A pauta chega todo dia por volta das 7h. Para agendar, arraste um Reel ou carrossel de outro dia até aqui.</p></div>`;
+    $("#det").innerHTML = h + cartaoBuffer(k);
   }
   async function abrir(k, rolar) {
     sel = k;

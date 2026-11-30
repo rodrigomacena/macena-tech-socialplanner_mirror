@@ -100,8 +100,11 @@ def indice():
         itens.append({
             "data": d["data"],
             "titulo": d.get("titulo", ""),
-            "reels": [{"titulo": r.get("titulo", ""), "status": r.get("status", "em-revisao"), "principal": r.get("principal", False)} for r in reels],
-            "carrossel": ({"titulo": c.get("titulo", ""), "status": c.get("status", "em-revisao")} if c else None),
+            # leg = começo da legenda, usado pelo painel para reconhecer o post no Buffer; envio = tem mídia de postagem
+            "reels": [{"id": r.get("id", ""), "titulo": r.get("titulo", ""), "status": r.get("status", "em-revisao"), "principal": r.get("principal", False),
+                       "horario": r.get("horario", ""), "leg": (r.get("legenda") or "")[:160], "envio": bool(r.get("video_post"))} for r in reels],
+            "carrossel": ({"titulo": c.get("titulo", ""), "status": c.get("status", "em-revisao"), "horario": c.get("horario", ""),
+                           "leg": (c.get("legenda") or "")[:160], "envio": bool(c.get("slides_post"))} if c else None),
             "tendencias": len(d.get("tendencias", [])),
         })
     with open(os.path.join(DIAS, "index.json"), "w", encoding="utf-8") as fh:

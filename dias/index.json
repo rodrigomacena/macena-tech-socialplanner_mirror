@@ -1,19 +1,26 @@
 {
- "atualizado": "2026-11-30T12:25",
+ "atualizado": "2026-11-30T14:05-03:00",
  "dias": [
   {
    "data": "2026-11-26",
    "titulo": "Primeiros posts: GEO e plano B do ChatGPT",
    "reels": [
     {
+     "id": "geo",
      "titulo": "GEO: como sua marca aparece nas IAs",
      "status": "em-revisao",
-     "principal": true
+     "principal": true,
+     "horario": "",
+     "leg": "Você pergunta pro ChatGPT \"qual a melhor empresa do meu ramo na minha cidade\"... e a sua não aparece. 😬\n\nIsso tem nome: GEO (Generative Engine Optimization). É ",
+     "envio": true
     }
    ],
    "carrossel": {
     "titulo": "O ChatGPT ficou 3h30 fora do ar: plano B de IA em 10 min",
-    "status": "postado"
+    "status": "postado",
+    "horario": "",
+    "leg": "",
+    "envio": true
    },
    "tendencias": 1
   },
@@ -22,19 +29,30 @@
    "titulo": "Black Friday e conversas indo a leilão",
    "reels": [
     {
+     "id": "character-ai",
      "titulo": "Suas conversas com IA indo a leilão (Character.AI)",
      "status": "postado",
-     "principal": true
+     "principal": true,
+     "horario": "",
+     "leg": "Suas conversas com IA podem virar mercadoria. 😬\nA Character.AI entrou em recuperação judicial nos EUA e o pacote à venda inclui os chats de mais de 21 milhões d",
+     "envio": true
     },
     {
+     "id": "blackfriday",
      "titulo": "Black Friday: esse desconto de 50% é real?",
      "status": "pronto",
-     "principal": false
+     "principal": false,
+     "horario": "",
+     "leg": "Esse desconto de 50% é real? 🤔\n\nÀs vezes o preço sobe antes da Black Friday só pra \"cair\" hoje. E 86% dos brasileiros vão usar IA nas compras este ano.\n\n3 pergu",
+     "envio": false
     }
    ],
    "carrossel": {
     "titulo": "Black Friday: 5 prompts de IA contra desconto falso",
-    "status": "postado"
+    "status": "postado",
+    "horario": "",
+    "leg": "",
+    "envio": true
    },
    "tendencias": 2
   },
@@ -43,104 +61,183 @@
    "titulo": "O ChatGPT pode ganhar o poder de ligar por você",
    "reels": [
     {
+     "id": "chatgpt-liga",
      "titulo": "O ChatGPT pode ganhar o poder de ligar por você",
      "status": "em-revisao",
-     "principal": true
+     "principal": true,
+     "horario": "",
+     "leg": "",
+     "envio": true
     },
     {
+     "id": "bit-caminho-ia",
      "titulo": "O caminho da IA, do prompt à resposta",
      "status": "postado",
-     "principal": false
+     "principal": false,
+     "horario": "",
+     "leg": "",
+     "envio": false
     },
     {
+     "id": "bit-prompt-bom",
      "titulo": "O que é um prompt bom?",
      "status": "em-revisao",
-     "principal": false
+     "principal": false,
+     "horario": "",
+     "leg": "",
+     "envio": false
     },
     {
+     "id": "bit-memoria",
      "titulo": "A IA tem memória? (com o Kenny)",
      "status": "em-revisao",
-     "principal": false
+     "principal": false,
+     "horario": "",
+     "leg": "",
+     "envio": false
     },
     {
+     "id": "bit-agente",
      "titulo": "O que é um agente de IA?",
      "status": "em-revisao",
-     "principal": false
+     "principal": false,
+     "horario": "",
+     "leg": "",
+     "envio": false
     },
     {
+     "id": "bit-inventa",
      "titulo": "Por que a IA \"inventa\" coisas? (alucinação)",
      "status": "em-revisao",
-     "principal": false
+     "principal": false,
+     "horario": "",
+     "leg": "",
+     "envio": false
     },
     {
+     "id": "bit-respostas",
      "titulo": "Mesma pergunta, respostas diferentes: por quê?",
      "status": "em-revisao",
-     "principal": false
+     "principal": false,
+     "horario": "",
+     "leg": "",
+     "envio": false
     },
     {
+     "id": "bit-imagem",
      "titulo": "Como a IA \"lê\" uma imagem?",
      "status": "em-revisao",
-     "principal": false
+     "principal": false,
+     "horario": "",
+     "leg": "",
+     "envio": false
     },
     {
+     "id": "bit-dados",
      "titulo": "O que a IA faz com os dados que eu mando?",
      "status": "em-revisao",
-     "principal": false
+     "principal": false,
+     "horario": "",
+     "leg": "",
+     "envio": false
     },
     {
+     "id": "bit-educada",
      "titulo": "Por que a IA é tão educada (puxa-saco)?",
      "status": "em-revisao",
-     "principal": false
+     "principal": false,
+     "horario": "",
+     "leg": "",
+     "envio": false
     },
     {
+     "id": "bit-sentimentos",
      "titulo": "A IA pode ter sentimentos?",
      "status": "em-revisao",
-     "principal": false
+     "principal": false,
+     "horario": "",
+     "leg": "",
+     "envio": false
     },
     {
+     "id": "bit-emprego",
      "titulo": "A IA vai roubar meu emprego?",
      "status": "em-revisao",
-     "principal": false
+     "principal": false,
+     "horario": "",
+     "leg": "",
+     "envio": false
     },
     {
+     "id": "bit-recusa",
      "titulo": "Por que a IA recusa alguns pedidos?",
      "status": "em-revisao",
-     "principal": false
+     "principal": false,
+     "horario": "",
+     "leg": "",
+     "envio": false
     },
     {
+     "id": "bit-energia",
      "titulo": "Quanta energia gasta uma pergunta pra IA?",
      "status": "em-revisao",
-     "principal": false
+     "principal": false,
+     "horario": "",
+     "leg": "",
+     "envio": false
     },
     {
+     "id": "bit-por-favor",
      "titulo": "Por que falar \"por favor\" pra IA pode ajudar?",
      "status": "em-revisao",
-     "principal": false
+     "principal": false,
+     "horario": "",
+     "leg": "",
+     "envio": false
     },
     {
+     "id": "bit-foto-ia",
      "titulo": "Como saber se uma foto ou vídeo é IA?",
      "status": "em-revisao",
-     "principal": false
+     "principal": false,
+     "horario": "",
+     "leg": "",
+     "envio": false
     },
     {
+     "id": "bit-cria-imagem",
      "titulo": "Como a IA cria uma imagem do zero?",
      "status": "em-revisao",
-     "principal": false
+     "principal": false,
+     "horario": "",
+     "leg": "",
+     "envio": false
     },
     {
+     "id": "bit-golpe-prompt",
      "titulo": "A IA pode ser hackeada com uma frase? (golpe do prompt)",
      "status": "em-revisao",
-     "principal": false
+     "principal": false,
+     "horario": "",
+     "leg": "",
+     "envio": false
     },
     {
+     "id": "bit-logistica",
      "titulo": "Como a IA ajuda na logística da empresa (10 s)",
      "status": "em-revisao",
-     "principal": false
+     "principal": false,
+     "horario": "",
+     "leg": "",
+     "envio": false
     }
    ],
    "carrossel": {
     "titulo": "O ChatGPT pode ganhar o poder de ligar por você",
-    "status": "em-revisao"
+    "status": "em-revisao",
+    "horario": "11:00",
+    "leg": "O ChatGPT pode ganhar o poder de ligar, mandar SMS e ler a sua tela no Android.\n\nAcharam no código do app pra Android seis funções novas: fazer ligações, ler e ",
+    "envio": true
    },
    "tendencias": 3
   },
@@ -149,9 +246,13 @@
    "titulo": "Robôs de IA estão ligando pra reservar mesa",
    "reels": [
     {
+     "id": "robos-restaurante",
      "titulo": "Robôs de IA ligando pra reservar mesa",
      "status": "postado",
-     "principal": true
+     "principal": true,
+     "horario": "19:00",
+     "leg": "Na Inglaterra, assistentes de IA já ligam sozinhos pra reservar mesa, e tem restaurante pedindo pro robô parar.\n\nIsso vai chegar no Brasil, e não só em restaura",
+     "envio": true
     }
    ],
    "carrossel": null,
@@ -162,14 +263,21 @@
    "titulo": "Cyber Monday: a IA vai às compras",
    "reels": [
     {
+     "id": "cyber-monday",
      "titulo": "Deixaria a IA comprar por você? 3 travas",
      "status": "em-revisao",
-     "principal": true
+     "principal": true,
+     "horario": "12:30",
+     "leg": "Você deixaria a IA fazer compras por você?\n\nHoje é Cyber Monday, e lá fora a IA já está indo às compras. A Meta tem um assistente que compra pelo WhatsApp no Re",
+     "envio": true
     }
    ],
    "carrossel": {
     "titulo": "Seu negócio está pronto pro cliente que chega pela IA?",
-    "status": "em-revisao"
+    "status": "em-revisao",
+    "horario": "19:00",
+    "leg": "Seu negócio está pronto pro cliente que chega pela IA?\n\nCada vez mais gente pede pro ChatGPT, pro Gemini ou pra Meta AI indicar onde comprar. Lá fora, loja já r",
+    "envio": true
    },
    "tendencias": 3
   }
