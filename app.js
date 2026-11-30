@@ -115,6 +115,7 @@
     }
     $("#diasP").innerHTML = html;
     $("#diasB").innerHTML = htmlB;
+    desenharCheck();
     desenharStats();
     if (!semBuscar) {
       const mm = `${ano}-${String(mes + 1).padStart(2, "0")}`;
@@ -452,6 +453,36 @@
       <div class="outros">${ps.map(p => `<div class="outro bp-item">${p.thumb ? `<img src="${esc(p.thumb)}" alt="" loading="lazy">` : `<div class="bp-vazio"></div>`}
         <span>${selo(p, true)}</span><span class="bp-leg">${esc((p.texto || "").split("\n")[0] || "Feito direto no Instagram")}</span></div>`).join("")}</div></div>`;
   }
+  // checklist de hoje: o plano pede 1 Reel por dia e o carrossel quando a pauta do dia tem um
+  function desenharCheck() {
+    const el = $("#checkHoje"); if (!el) return;
+    const k = hojeISO(), info = indice[k], ps = postsDoDia(k), erro = postsBufErro[k.slice(0, 7)];
+    const carregando = !postsBuf[k.slice(0, 7)] && (!erro || erro === "carregando");
+    const valido = p => p.status !== "error";
+    const doTipo = t => ps.filter(p => ligacao.porPost[p.id] === t && valido(p));
+    let reels = doTipo("Reel"), carrs = doTipo("Carrossel");
+    ps.filter(p => !ligacao.porPost[p.id] && valido(p)).forEach(p => ((p.thumbs || []).length > 1 ? carrs : reels).push(p));
+    const princ = info && (info.reels || []).find(r => r.principal);
+    const itens = [{rot: "Reel do dia", tit: princ && princ.titulo, posts: reels, chave: princ && princ.envio ? chaveB(k, princ.id) : ""}];
+    if (info && info.carrossel) itens.push({rot: "Carrossel", tit: info.carrossel.titulo, posts: carrs, chave: info.carrossel.envio ? chaveB(k, "carrossel") : ""});
+    const linha = it => {
+      const pronto = it.posts.filter(p => p.status !== "draft" && p.status !== "needs_approval");
+      const p = pronto.find(x => x.status === "sent") || pronto[0];
+      const rasc = !p && it.posts[0];
+      const est = p ? (p.status === "sent" ? `Publicado às ${horaPost(p)}` : `Agendado para ${horaPost(p)}`) : rasc ? "Rascunho no Buffer, sem data" : carregando ? "Conferindo o Buffer…" : "Pendente";
+      const cls = p ? (p.status === "sent" ? "ok" : "ag") : rasc ? "ra" : "pend";
+      return `<div class="ch-it ${cls}"${it.chave && !p ? ` draggable="true" data-arrasta="${esc(it.chave)}"` : ""}>
+        <span class="ch-box">${p ? "✓" : ""}</span>
+        <span class="ch-txt"><b>${it.rot}</b>${it.tit ? `<small>${esc(it.tit)}</small>` : ""}</span>
+        <span class="ch-est">${est}</span>
+        ${!p && !carregando && it.chave ? `<button type="button" class="ch-btn" data-ch-agendar="${esc(it.chave)}">Agendar</button>` : ""}</div>`;
+    };
+    const feitos = itens.filter(it => it.posts.some(p => p.status !== "draft" && p.status !== "needs_approval")).length;
+    el.innerHTML = `<div class="ch-cab"><b>Hoje</b><small>${carregando ? "" : feitos === itens.length ? "Tudo no Buffer" : `${feitos} de ${itens.length} no Buffer`}</small></div>${itens.map(linha).join("")}
+      ${erro && erro !== "carregando" ? `<p class="ch-erro">Não consegui ler o Buffer: ${esc(erro)}</p>` : ""}`;
+  }
+  $("#checkHoje").addEventListener("click", e => { const b = e.target.closest("[data-ch-agendar]"); if (b) abrirEnvio(b.dataset.chAgendar, hojeISO()); });
+
   // calendário de baixo: detalhe do que está no Buffer naquele dia
   function detalheBuffer(k) {
     const dt = parse(k), ps = postsDoDia(k), erro = postsBufErro[k.slice(0, 7)];
