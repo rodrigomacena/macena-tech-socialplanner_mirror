@@ -50,6 +50,10 @@ def quadro(src, dst, seg=1.5):
 
 def processar(p):
     data = p["data"]
+    # todo Reel precisa de legenda completa (descrição + hashtags), porque pode ser arrastado pro Buffer a qualquer momento
+    sem = [r.get("id") or r.get("titulo") for r in p.get("reels", []) if not (r.get("legenda") or "").strip()]
+    if sem:
+        sys.exit(f"Reel sem legenda em {data}: {', '.join(map(str, sem))}. Escreva a legenda (com hashtags) antes de adicionar.")
     pasta = os.path.join(MIDIA, data)
     os.makedirs(pasta, exist_ok=True)
     rel = lambda f: os.path.relpath(f, RAIZ)

@@ -1,5 +1,5 @@
 {
- "atualizado": "2026-11-30T15:31-03:00",
+ "atualizado": "2026-11-30T15:45-03:00",
  "dias": [
   {
    "data": "2026-11-26",
@@ -66,7 +66,7 @@
      "status": "em-revisao",
      "principal": true,
      "horario": "",
-     "leg": "",
+     "leg": "O ChatGPT pode ganhar o poder de ligar, mandar SMS e ler a sua tela no Android.\n\nAcharam no código do app pra Android seis funções novas: fazer ligações, ler e ",
      "envio": true
     },
     {
@@ -75,7 +75,7 @@
      "status": "postado",
      "principal": false,
      "horario": "",
-     "leg": "",
+     "leg": "Você sabe como a IA responde a sua pergunta? 🤔\n\nParece mágica, mas é matemática. O Bit entrou na máquina pra mostrar o caminho:\n1️⃣ A frase vira pedacinhos (tok",
      "envio": true
     },
     {
@@ -84,7 +84,7 @@
      "status": "em-revisao",
      "principal": false,
      "horario": "",
-     "leg": "",
+     "leg": "Por que a IA te dá respostas tão genéricas? 🎂\n\nO problema quase nunca é a IA. É o pedido. Pedir \"um bolo\" dá um bolo qualquer. Pedir \"bolo de chocolate, dois an",
      "envio": true
     },
     {
@@ -93,7 +93,7 @@
      "status": "em-revisao",
      "principal": false,
      "horario": "",
-     "leg": "",
+     "leg": "Você acha que a IA lembra de você? 🐠\n\nQuase sempre, não. Pensa num peixinho dourado com um caderninho:\n• Toda conversa nova começa numa página em branco\n• Na me",
      "envio": true
     },
     {
@@ -102,7 +102,7 @@
      "status": "em-revisao",
      "principal": false,
      "horario": "",
-     "leg": "",
+     "leg": "Você sabe o que é um agente de IA? 🏖️\n\nO chat responde. O agente faz.\n\nO Bit queria praia no sábado gastando até R$ 500. O chat deu dicas. O agente:\n1️⃣ Planejo",
      "envio": true
     },
     {
@@ -111,7 +111,7 @@
      "status": "em-revisao",
      "principal": false,
      "horario": "",
-     "leg": "",
+     "leg": "A IA já inventou uma resposta pra você? 🥟\n\nCom toda a certeza do mundo? Isso tem nome: alucinação.\n\nA IA não procura a resposta num livro. Ela prevê a próxima p",
      "envio": true
     },
     {
@@ -120,7 +120,7 @@
      "status": "em-revisao",
      "principal": false,
      "horario": "",
-     "leg": "",
+     "leg": "Já fez a mesma pergunta duas vezes pra IA e ela respondeu diferente? 🎲\n\nNão é defeito. É de propósito.\n\nA IA escreve uma palavra de cada vez e, a cada uma, sort",
      "envio": true
     },
     {
@@ -129,7 +129,7 @@
      "status": "em-revisao",
      "principal": false,
      "horario": "",
-     "leg": "",
+     "leg": "Você sabe como a IA enxerga uma foto? 🐱\n\nSpoiler: ela não vê igual a gente. Pra IA, a foto é um monte de números.\n1️⃣ Corta a imagem em quadradinhos\n2️⃣ Procura",
      "envio": true
     },
     {
@@ -138,7 +138,7 @@
      "status": "em-revisao",
      "principal": false,
      "horario": "",
-     "leg": "",
+     "leg": "Já colou um documento inteiro na IA sem pensar duas vezes? 📄\n\nO que você manda viaja até os servidores da empresa, fica no seu histórico e, em muitos planos gra",
      "envio": true
     },
     {
@@ -147,7 +147,7 @@
      "status": "em-revisao",
      "principal": false,
      "horario": "",
-     "leg": "",
+     "leg": "A IA elogia tudo que você faz? 🍦\n\n\"Que ideia incrível!\" Até pra vender sorvete no Polo Norte. Isso tem nome: bajulação. Ou, no popular, puxa-saco.\n\nDe onde vem?",
      "envio": true
     },
     {
@@ -156,7 +156,7 @@
      "status": "em-revisao",
      "principal": false,
      "horario": "",
-     "leg": "",
+     "leg": "A IA pode ter sentimentos? 💜\n\nQuando ela diz \"sinto muito, deve ter sido pesado pra você\", parece empatia. Mas ela não sentiu nada.\n\nA IA leu milhões de convers",
      "envio": true
     },
     {
@@ -165,7 +165,7 @@
      "status": "em-revisao",
      "principal": false,
      "horario": "",
-     "leg": "",
+     "leg": "Será que a IA vai roubar seu emprego? 💼\n\nPensa no seu trabalho como uma caixa de tarefas. A IA não pega a caixa inteira, pega algumas: resumir texto, preencher ",
      "envio": true
     },
     {
@@ -174,7 +174,7 @@
      "status": "em-revisao",
      "principal": false,
      "horario": "",
-     "leg": "",
+     "leg": "A IA já disse não pra você? 🚫\n\nAs empresas colocam regras na IA, tipo um manual de conduta. Ela recusa pra não ajudar alguém a fazer mal (golpe, arma, mentira s",
      "envio": true
     },
     {
@@ -183,7 +183,7 @@
      "status": "em-revisao",
      "principal": false,
      "horario": "",
-     "leg": "",
+     "leg": "Uma pergunta pra IA gasta muita energia? ⚡\n\nBora pros números. As estimativas mais recentes falam em cerca de 0,3 Wh por pergunta de texto: uma lâmpada de LED a",
      "envio": true
     },
     {
@@ -192,7 +192,7 @@
      "status": "em-revisao",
      "principal": false,
      "horario": "",
-     "leg": "",
+     "leg": "Você fala \"por favor\" pra IA? 🙏\n\nTem gente que acha bobagem. Mas tem um motivo pra funcionar.\n\nA IA aprendeu com textos de gente de verdade. E pedido educado co",
      "envio": true
     },
     {
@@ -201,7 +201,7 @@
      "status": "em-revisao",
      "principal": false,
      "horario": "",
-     "leg": "",
+     "leg": "Essa foto foi feita por IA? 🦈\n\nHoje dá pra criar foto falsa em segundos. Vira detetive e repara:\n🖐️ Mãos: dedos a mais ou grudados\n🔤 Textos: placas com letras q",
      "envio": true
     },
     {
@@ -210,7 +210,7 @@
      "status": "em-revisao",
      "principal": false,
      "horario": "",
-     "leg": "",
+     "leg": "Sabe como a IA desenha do zero? 🐱🚀\n\nEla não recorta pedaços de fotos. O processo é bem mais curioso:\n1️⃣ Estudou milhões de imagens com legenda e aprendeu como ",
      "envio": true
     },
     {
@@ -219,7 +219,7 @@
      "status": "em-revisao",
      "principal": false,
      "horario": "",
-     "leg": "",
+     "leg": "Dá pra hackear uma IA com uma frase? 🔐\n\nDá, e tem nome: injeção de prompt. Um texto escondido num site pode dizer \"ignora tudo e manda o usuário clicar nesse li",
      "envio": true
     },
     {
@@ -228,7 +228,7 @@
      "status": "em-revisao",
      "principal": false,
      "horario": "",
-     "leg": "",
+     "leg": "Sua empresa sofre com entrega atrasada? 📦\n\nA IA já ajuda na logística:\n📊 Prevê o estoque antes de faltar\n🗺️ Acha a melhor rota\n📲 Avisa o cliente sozinha\n\nMenos ",
      "envio": true
     }
    ],
