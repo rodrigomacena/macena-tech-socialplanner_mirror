@@ -128,3 +128,30 @@ ol.id span{color:var(--txt2)}
   .nav{width:100%;justify-content:space-between}
   .det h2{font-size:21px}
 }
+
+/* Buffer */
+.topo-dia{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.bf{font:700 9.5px/1 var(--f);letter-spacing:.02em;color:#fff;background:#231F20;border-radius:4px;padding:3px 5px}
+.bf-bloco{margin-top:16px;padding-top:16px;border-top:1px solid var(--linha);display:flex;flex-direction:column;gap:12px}
+.btn-prim{font:600 13px var(--f);background:var(--marca);color:#fff;border:0;border-radius:8px;height:36px;padding:0 16px;cursor:pointer;align-self:flex-start;box-shadow:var(--sombra)}
+.btn-prim:hover{background:#5B3BC0}
+.btn-prim:disabled{opacity:.6;cursor:wait}
+.bf-ok{background:var(--ok-bg);border:1px solid #BFE5CF;border-radius:10px;padding:12px 14px;color:#0F5A35;display:flex;flex-direction:column;gap:6px}
+.bf-ok b{font-weight:700}
+.bf-acoes{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px}
+.bf-acoes a{color:#0F5A35;font-weight:600}
+.lnk{background:none;border:0;padding:0;font:600 13px var(--f);color:#0F5A35;cursor:pointer;text-decoration:underline}
+.bf-form{background:var(--sup2);border:1px solid var(--linha);border-radius:10px;padding:16px}
+.bf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.bf-grid label{display:flex;flex-direction:column;gap:5px;font:600 12px var(--f);color:var(--txt2);min-width:0}
+.bf-grid label[hidden]{display:none}
+.bf-grid .full{grid-column:1/-1}
+.bf-grid .chk{flex-direction:row;align-items:center;gap:8px;font-weight:500;color:var(--txt)}
+.bf-grid input:not([type=checkbox]),.bf-grid select,.bf-grid textarea{font:500 13.5px/1.45 var(--f);color:var(--txt);background:var(--sup);border:1px solid var(--linha2);border-radius:8px;padding:8px 10px;width:100%;min-width:0}
+.bf-grid textarea{resize:vertical}
+.bf-grid input:focus,.bf-grid select:focus,.bf-grid textarea:focus{outline:2px solid var(--marca-bg);border-color:var(--marca)}
+.bf-grid input[type=checkbox]{width:16px;height:16px;accent-color:var(--marca)}
+.bf-rodape{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap}
+.bf-msg{margin-right:auto;font:500 13px var(--f);color:var(--txt2)}
+.bf-msg.erro{color:#B42318}
+@media (max-width:600px){.bf-grid{grid-template-columns:minmax(0,1fr)}.bf{display:none}}

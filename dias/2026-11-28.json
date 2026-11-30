@@ -55,7 +55,8 @@
     "Salva esse vídeo e manda pra quem vive no celular!"
    ],
    "video": "midia/2026-11-28/chatgpt-liga.mp4",
-   "capa": "midia/2026-11-28/chatgpt-liga-capa.jpg"
+   "capa": "midia/2026-11-28/chatgpt-liga-capa.jpg",
+   "video_post": "midia/2026-11-28/chatgpt-liga-post.mp4"
   },
   {
    "id": "bit-caminho-ia",
@@ -235,6 +236,16 @@
    "midia/2026-11-28/slide-6.jpg",
    "midia/2026-11-28/slide-7.jpg",
    "midia/2026-11-28/slide-8.jpg"
+  ],
+  "slides_post": [
+   "midia/2026-11-28/slide-1-post.jpg",
+   "midia/2026-11-28/slide-2-post.jpg",
+   "midia/2026-11-28/slide-3-post.jpg",
+   "midia/2026-11-28/slide-4-post.jpg",
+   "midia/2026-11-28/slide-5-post.jpg",
+   "midia/2026-11-28/slide-6-post.jpg",
+   "midia/2026-11-28/slide-7-post.jpg",
+   "midia/2026-11-28/slide-8-post.jpg"
   ]
  }
 }

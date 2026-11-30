@@ -39,7 +39,8 @@
    "legenda": "Suas conversas com IA podem virar mercadoria. 😬\nA Character.AI entrou em recuperação judicial nos EUA e o pacote à venda inclui os chats de mais de 21 milhões de contas. Leilão marcado pra 1º/12.\n3 cuidados pra hoje: não cole dado sensível, desligue o treino com suas conversas e limpe o histórico.\nManda pra quem conta tudo pro ChatGPT 👇\n#inteligenciaartificial #privacidade #ia #chatgpt #dicasdeia",
    "nota": "Maior alcance da conta: 2.350 pessoas e 14 compartilhamentos (4,9x a mediana).",
    "video": "midia/2026-11-27/character-ai.mp4",
-   "capa": "midia/2026-11-27/character-ai-capa.jpg"
+   "capa": "midia/2026-11-27/character-ai-capa.jpg",
+   "video_post": "midia/2026-11-27/character-ai-post.mp4"
   },
   {
    "id": "blackfriday",
@@ -66,6 +67,16 @@
    "midia/2026-11-27/slide-6.jpg",
    "midia/2026-11-27/slide-7.jpg",
    "midia/2026-11-27/slide-8.jpg"
+  ],
+  "slides_post": [
+   "midia/2026-11-27/slide-1-post.jpg",
+   "midia/2026-11-27/slide-2-post.jpg",
+   "midia/2026-11-27/slide-3-post.jpg",
+   "midia/2026-11-27/slide-4-post.jpg",
+   "midia/2026-11-27/slide-5-post.jpg",
+   "midia/2026-11-27/slide-6-post.jpg",
+   "midia/2026-11-27/slide-7-post.jpg",
+   "midia/2026-11-27/slide-8-post.jpg"
   ]
  }
 }

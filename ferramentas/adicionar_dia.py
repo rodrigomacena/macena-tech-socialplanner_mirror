@@ -8,8 +8,9 @@ O arquivo de pauta é o JSON do dia (formato em ferramentas/exemplo-pauta.json).
 Campos terminados em "_fonte" apontam para arquivos em /mnt/project-files: o script
 gera versões leves para a web em midia/<data>/ e troca o campo pelo caminho final.
   reels[].video_fonte   -> reels[].video  (MP4 720p, ~3-6 MB)
+  reels[].video_fonte   -> também reels[].video_post (1080p, qualidade de postagem) no Reel principal
   reels[].capa_fonte    -> reels[].capa   (JPG). Sem capa, tira um quadro do vídeo.
-  carrossel.slides_fonte (pasta com slide-N.png) -> carrossel.slides [JPG]
+  carrossel.slides_fonte (pasta com slide-N.png) -> carrossel.slides [JPG leve] e carrossel.slides_post [JPG alta]
 Dados de status: rascunho | em-revisao | pronto | agendado | postado
 """
 import json, os, re, subprocess, sys, glob
@@ -33,6 +34,12 @@ def video_web(src, dst):
        "-crf", "28", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", dst)
 
 
+def video_post(src, dst):
+    # versão para postar (Buffer/Instagram): 1080 de largura, boa qualidade
+    sh("ffmpeg", "-y", "-i", src, "-vf", "scale=1080:-2", "-c:v", "libx264", "-preset", "medium",
+       "-crf", "21", "-maxrate", "5M", "-bufsize", "10M", "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", dst)
+
+
 def imagem_web(src, dst, largura):
     sh("ffmpeg", "-y", "-i", src, "-vf", f"scale={largura}:-2", "-q:v", "4", dst)
 
@@ -50,9 +57,14 @@ def processar(p):
         nome = r.get("id") or slug(r.get("titulo", f"reel-{i+1}"))
         r["id"] = nome
         if r.get("video_fonte"):
+            fonte = r.pop("video_fonte")
             dst = os.path.join(pasta, nome + ".mp4")
-            video_web(r.pop("video_fonte"), dst)
+            video_web(fonte, dst)
             r["video"] = rel(dst)
+            if r.get("principal"):
+                dpost = os.path.join(pasta, nome + "-post.mp4")
+                video_post(fonte, dpost)
+                r["video_post"] = rel(dpost)
         if r.get("capa_fonte"):
             dst = os.path.join(pasta, nome + "-capa.jpg")
             imagem_web(r.pop("capa_fonte"), dst, 540)
@@ -66,11 +78,14 @@ def processar(p):
         src = c.pop("slides_fonte")
         arqs = sorted(glob.glob(os.path.join(src, "slide-*.png")),
                       key=lambda f: int(re.findall(r"(\d+)", os.path.basename(f))[0]))
-        c["slides"] = []
+        c["slides"], c["slides_post"] = [], []
         for n, f in enumerate(arqs, 1):
             dst = os.path.join(pasta, f"slide-{n}.jpg")
-            imagem_web(f, dst, 1080)
+            imagem_web(f, dst, 540)
             c["slides"].append(rel(dst))
+            dpost = os.path.join(pasta, f"slide-{n}-post.jpg")
+            sh("ffmpeg", "-y", "-i", f, "-q:v", "2", dpost)
+            c["slides_post"].append(rel(dpost))
     with open(os.path.join(DIAS, data + ".json"), "w", encoding="utf-8") as fh:
         json.dump(p, fh, ensure_ascii=False, indent=1)
     print("ok", data)

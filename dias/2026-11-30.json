@@ -58,7 +58,9 @@
    ],
    "legenda": "Você deixaria a IA fazer compras por você?\n\nHoje é Cyber Monday, e lá fora a IA já está indo às compras. A Meta tem um assistente que compra pelo WhatsApp no Reino Unido, e lojas da Shopify já recebem pedidos direto do ChatGPT.\n\nAntes de liberar qualquer assistente pra comprar no seu nome, coloque três travas:\n1. Limite de gasto\n2. Aprovação antes de pagar\n3. Conferir se a loja existe mesmo (CNPJ, avaliações, site com cadeado)\n\nA IA pesquisa e compara. Quem decide é você.\n\nSalva pra lembrar e manda pra quem vive comprando online. Você deixaria? Conta aqui.\n\n#inteligenciaartificial #ia #cybermonday #comprasonline #dicasdeia",
    "video": "midia/2026-11-30/cyber-monday.mp4",
-   "capa": "midia/2026-11-30/cyber-monday-capa.jpg"
+   "capa": "midia/2026-11-30/cyber-monday-capa.jpg",
+   "video_post": "midia/2026-11-30/cyber-monday-post.mp4",
+   "capa_segundo": 2.2
   }
  ],
  "carrossel": {
@@ -75,6 +77,16 @@
    "midia/2026-11-30/slide-6.jpg",
    "midia/2026-11-30/slide-7.jpg",
    "midia/2026-11-30/slide-8.jpg"
+  ],
+  "slides_post": [
+   "midia/2026-11-30/slide-1-post.jpg",
+   "midia/2026-11-30/slide-2-post.jpg",
+   "midia/2026-11-30/slide-3-post.jpg",
+   "midia/2026-11-30/slide-4-post.jpg",
+   "midia/2026-11-30/slide-5-post.jpg",
+   "midia/2026-11-30/slide-6-post.jpg",
+   "midia/2026-11-30/slide-7-post.jpg",
+   "midia/2026-11-30/slide-8-post.jpg"
   ]
  },
  "notas": "Ranking da semana: Reels alcançaram em média 1.676 pessoas e carrosséis 170, cerca de 10 vezes mais."

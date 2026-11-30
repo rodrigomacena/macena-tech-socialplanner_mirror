@@ -15,6 +15,7 @@
    "video_fonte": "/mnt/project-files/reels/2026-12-01-pauta/reel-xxx.mp4",
    "capa_fonte": "/mnt/project-files/reels/2026-12-01-pauta/capa-2.0s.jpg",
    "texto_capa": "Texto curto da capa",
+   "capa_segundo": 2.0,
    "roteiro": ["Frase 1", "Frase 2"],
    "legenda": "Legenda completa com hashtags"}
  ],

@@ -11,6 +11,9 @@
 
   let indice = {}, ano, mes, sel;
   const cache = {};
+  let estadoBuffer = {}, bufferInfo = {};
+  const chaveB = (data, id) => `${data}:${id}`;
+  const fmtData = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString("pt-BR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"}).replace(",", " às"); };
 
   $("#semana").innerHTML = SEM.map(s => `<div>${s}</div>`).join("");
 
@@ -40,8 +43,9 @@
         }
         if (info.carrossel) marcas += `<div class="mk c"><i class="m carr"></i><span>Carrossel</span><i class="st ${info.carrossel.status}" title="${STATUS[info.carrossel.status]||""}"></i></div>`;
       }
+      const noBuffer = Object.keys(estadoBuffer).some(x => x.startsWith(k + ":"));
       html += `<button class="${cls}" data-d="${k}" ${info ? "" : 'tabindex="-1"'} aria-label="${d.getDate()} de ${MESES[d.getMonth()]}${info ? ": " + esc(info.titulo) : ""}">
-        <span class="n">${d.getDate()}</span>${info ? `<span class="tt">${esc(info.titulo)}</span><div class="marcas">${marcas}</div>` : ""}</button>`;
+        <span class="topo-dia"><span class="n">${d.getDate()}</span>${noBuffer ? '<span class="bf" title="Já enviado ao Buffer">Buffer</span>' : ""}</span>${info ? `<span class="tt">${esc(info.titulo)}</span><div class="marcas">${marcas}</div>` : ""}</button>`;
     }
     $("#dias").innerHTML = html;
   }
@@ -61,7 +65,7 @@
   const pill = s => `<span class="pill ${s}">${STATUS[s] || esc(s)}</span>`;
   const copiavel = (txt, rot) => `<div><div class="sec-t"><span class="eye">${rot}</span><button class="copiar" data-copiar>Copiar</button></div><div class="caixa">${esc(txt)}</div></div>`;
 
-  function blocoReel(r, grande) {
+  function blocoReel(r, grande, d) {
     const metas = [pill(r.status||"em-revisao"), r.duracao && `<span class="pill">${String(r.duracao).replace(".",",")} s</span>`,
       r.horario && `<span class="pill hot">postar ${esc(r.horario)}</span>`, r.formato && `<span class="pill">${esc(r.formato)}</span>`,
       r.postado_em && `<span class="pill">em ${esc(r.postado_em)}</span>`].filter(Boolean).join("");
@@ -78,7 +82,7 @@
           ${r.roteiro && r.roteiro.length ? `<div><div class="eye" style="margin-bottom:8px">roteiro narrado</div><div class="roteiro">${r.roteiro.map(l => `<p>${esc(l)}</p>`).join("")}</div></div>` : ""}
           ${r.legenda ? copiavel(r.legenda, "legenda do reel") : ""}
         </div>
-      </div></div>`;
+      </div>${grande && d && r.video_post ? blocoBuffer(d, r, "reel") : ""}</div>`;
   }
 
   function render(d) {
@@ -93,7 +97,7 @@
     </div>`;
     if (d.tendencias && d.tendencias.length) h += `<div class="card"><div class="sec-t"><span class="eye">tendências do dia</span></div><ol class="tr">${
       d.tendencias.map(t => `<li><b>${esc(t.titulo)}</b>${t.angulo ? `<span class="ang">${esc(t.angulo)}</span>` : ""}${t.fonte || t.url ? `<span class="src">${t.url ? `<a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.fonte || "fonte")}</a>` : esc(t.fonte)}</span>` : ""}</li>`).join("")}</ol></div>`;
-    princ.forEach(r => h += blocoReel(r, true));
+    princ.forEach(r => h += blocoReel(r, true, d));
     const c = d.carrossel;
     if (c) {
       const metas = [pill(c.status||"em-revisao"), c.slides && `<span class="pill">${c.slides.length} slides</span>`, c.horario && `<span class="pill hot">postar ${esc(c.horario)}</span>`, c.postado_em && `<span class="pill">em ${esc(c.postado_em)}</span>`].filter(Boolean).join("");
@@ -103,17 +107,110 @@
         ${c.nota ? `<p class="lead" style="margin-top:10px">${esc(c.nota)}</p>` : ""}
         ${c.link ? `<p style="margin:10px 0 0"><a href="${esc(c.link)}" target="_blank" rel="noopener">Ver no Instagram ↗</a></p>` : ""}
         ${c.legenda ? `<div style="margin-top:14px">${copiavel(c.legenda, "legenda do carrossel")}</div>` : ""}
+        ${c.slides_post ? blocoBuffer(d, c, "carrossel") : ""}
       </div>`;
     } else if (princ.length) {
       h += `<div class="card"><span class="eye">carrossel</span><p class="lead" style="margin-top:8px">Sem carrossel neste dia. Eles saem 2 a 3 vezes por semana.</p></div>`;
     }
     if (outros.length) h += `<div class="card"><div class="sec-t"><span class="eye">outros vídeos produzidos (${outros.length})</span></div><div class="outros">${
-      outros.map(r => `<button class="outro" data-video="${esc(r.video||"")}"><img src="${esc(r.capa||"")}" alt="" loading="lazy"><span>${esc(r.titulo)}</span><span style="display:flex;align-items:center;gap:6px;color:var(--nevoa);font-size:11px"><i class="st ${r.status}"></i>${STATUS[r.status]||""}${r.duracao ? " · " + Math.round(r.duracao) + " s" : ""}</span></button>`).join("")}</div></div>`;
+      outros.map(r => `<button class="outro" data-video="${esc(r.video||"")}"><img src="${esc(r.capa||"")}" alt="" loading="lazy"><span>${esc(r.titulo)}</span><span style="display:flex;align-items:center;gap:6px;color:var(--txt3);font-size:11px"><i class="st ${r.status}"></i>${STATUS[r.status]||""}${r.duracao ? " · " + Math.round(r.duracao) + " s" : ""}</span></button>`).join("")}</div></div>`;
     if (d.ideias && d.ideias.length) h += `<div class="card"><div class="sec-t"><span class="eye">ideias com potencial</span></div><ol class="id">${
       d.ideias.map(i => `<li><b>${esc(i.titulo)}</b>${i.texto ? `<br><span>${esc(i.texto)}</span>` : ""}</li>`).join("")}</ol></div>`;
     if (d.notas) h += `<div class="card"><span class="eye">notas</span><p class="lead" style="margin-top:8px">${esc(d.notas)}</p></div>`;
     return h;
   }
+
+  // ---------- Buffer ----------
+  const MODOS = {addToQueue: "Na fila do Buffer", shareNext: "No próximo horário livre", customScheduled: "Agendado", shareNow: "Publicado agora", rascunho: "Salvo como rascunho"};
+  function valorPadraoHora(d, item) {
+    const h = (item.horario || (item.slides ? "19:00" : "12:30")).padStart(5, "0");
+    let v = `${d.data}T${h}`;
+    if (new Date(v) < new Date(Date.now() + 15 * 60000)) {
+      const t = new Date(Date.now() + 60 * 60000); t.setMinutes(Math.ceil(t.getMinutes() / 15) * 15, 0, 0);
+      v = `${iso(t)}T${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`;
+    }
+    return v;
+  }
+  function blocoBuffer(d, item, tipo) {
+    const id = tipo === "reel" ? item.id : "carrossel";
+    const chave = chaveB(d.data, id);
+    const reg = estadoBuffer[chave];
+    const capaS = item.capa_segundo != null ? item.capa_segundo : "";
+    const feito = reg ? `<div class="bf-ok">
+        <div><b>Enviado ao Buffer</b> em ${fmtData(reg.enviadoEm)} · ${MODOS[reg.modo] || reg.modo}${reg.modo === "customScheduled" && reg.dueAt ? " para " + fmtData(reg.dueAt) : ""}${reg.igTipo ? " · " + ({reel: "Reel", post: "Post", story: "Story"}[reg.igTipo] || reg.igTipo) : ""}</div>
+        <div class="bf-acoes"><a href="https://publish.buffer.com" target="_blank" rel="noopener">Abrir o Buffer ↗</a><button class="lnk" data-bf-abrir>Enviar de novo</button><button class="lnk" data-bf-desmarcar="${esc(chave)}">Desmarcar</button></div>
+      </div>` : "";
+    return `<div class="bf-bloco" data-chave="${esc(chave)}">
+      ${feito}
+      ${reg ? "" : `<button class="btn-prim" data-bf-abrir>Enviar para o Buffer</button>`}
+      <form class="bf-form" hidden data-tipo="${tipo}" data-chave="${esc(chave)}"
+        data-midia='${esc(JSON.stringify(tipo === "reel" ? {video: item.video_post} : {slides: item.slides_post}))}'>
+        <div class="bf-grid">
+          <label class="full">Legenda<textarea name="texto" rows="7">${esc(item.legenda || "")}</textarea></label>
+          <label>Quando publicar
+            <select name="modo">
+              <option value="customScheduled">Em data e hora específicas</option>
+              <option value="addToQueue">Na fila do Buffer</option>
+              <option value="shareNext">No próximo horário livre</option>
+              <option value="shareNow">Publicar agora</option>
+              <option value="rascunho">Só salvar como rascunho</option>
+            </select></label>
+          <label data-quando>Data e hora (Brasília)<input type="datetime-local" name="quando" value="${valorPadraoHora(d, item)}"></label>
+          <label>Formato no Instagram
+            <select name="igTipo">${tipo === "reel"
+              ? '<option value="reel">Reel</option><option value="story">Story</option>'
+              : '<option value="post">Post (carrossel no feed)</option>'}</select></label>
+          ${tipo === "reel" ? `<label class="chk"><input type="checkbox" name="noFeed" checked> Mostrar o Reel também no feed</label>
+          <label>Capa do vídeo (segundo)<input type="number" name="capaS" min="0" step="0.1" value="${esc(capaS)}" placeholder="ex.: 2,2"></label>` : `<label>Texto alternativo dos slides<input name="altText" value="${esc(item.titulo || "")}"></label>`}
+          <label class="full">Primeiro comentário (opcional)<textarea name="primeiroComentario" rows="2" placeholder="Ex.: hashtags extras ou um link"></textarea></label>
+          <label>Colaboradores (até 5 @)<input name="colaboradores" placeholder="@perfil1 @perfil2"></label>
+          <label>Localização (opcional)<input name="local" placeholder="Ex.: São Paulo"></label>
+          <label class="chk"><input type="checkbox" name="ia"> Marcar como conteúdo feito com IA</label>
+          <label class="chk"><input type="checkbox" name="lembrete"> Só me lembrar de postar (não publicar sozinho)</label>
+          <label class="full senha" ${lerSenha() ? "hidden" : ""}>Senha do painel<input type="password" name="senha" autocomplete="current-password"></label>
+        </div>
+        <div class="bf-rodape"><span class="bf-msg" role="status"></span><button type="button" class="btn" data-bf-fechar>Cancelar</button><button type="submit" class="btn-prim">${reg ? "Enviar de novo" : "Enviar para o Buffer"}</button></div>
+      </form>
+    </div>`;
+  }
+  function lerSenha() { try { return localStorage.getItem("painelSenha") || ""; } catch (_) { return ""; } }
+  async function carregarBuffer() {
+    try {
+      const j = await (await fetch("api/buffer", {cache: "no-store"})).json();
+      bufferInfo = j; estadoBuffer = j.estado || {};
+    } catch (_) { bufferInfo = {erro: true}; }
+  }
+  $("#det").addEventListener("change", e => {
+    if (e.target.name === "modo") e.target.form.querySelector("[data-quando]").hidden = e.target.value !== "customScheduled";
+  });
+  $("#det").addEventListener("submit", async e => {
+    const f = e.target.closest(".bf-form"); if (!f) return;
+    e.preventDefault();
+    const msg = f.querySelector(".bf-msg"), btn = f.querySelector("[type=submit]");
+    const v = n => f.elements[n] ? f.elements[n].value : "";
+    const ck = n => !!(f.elements[n] && f.elements[n].checked);
+    const senha = v("senha") || lerSenha();
+    if (!senha) { f.querySelector(".senha").hidden = false; msg.textContent = "Digite a senha do painel."; return; }
+    const modo = v("modo");
+    if (modo === "shareNow" && !confirm("Publicar agora no Instagram?")) return;
+    const campos = {texto: v("texto"), modo, igTipo: v("igTipo"), noFeed: f.elements.noFeed ? ck("noFeed") : true,
+      primeiroComentario: v("primeiroComentario"), colaboradores: v("colaboradores"), local: v("local"),
+      ia: ck("ia"), lembrete: ck("lembrete"), altText: v("altText")};
+    if (modo === "customScheduled") { const q = new Date(v("quando")); if (isNaN(q)) { msg.textContent = "Escolha data e hora."; return; } campos.quando = q.toISOString(); }
+    const cs = parseFloat(String(v("capaS")).replace(",", ".")); if (Number.isFinite(cs)) campos.capaMs = cs * 1000;
+    const midia = JSON.parse(f.dataset.midia);
+    btn.disabled = true; msg.className = "bf-msg"; msg.textContent = "Enviando…";
+    try {
+      const r = await fetch("api/buffer", {method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({acao: "enviar", senha, chave: f.dataset.chave, tipo: f.dataset.tipo, campos, ...midia})});
+      const j = await r.json().catch(() => ({ok: false, erro: "Resposta inválida do servidor"}));
+      if (!j.ok) { msg.className = "bf-msg erro"; msg.textContent = j.erro || "Não deu certo."; if (r.status === 401) { try { localStorage.removeItem("painelSenha"); } catch (_) {} f.querySelector(".senha").hidden = false; } btn.disabled = false; return; }
+      try { localStorage.setItem("painelSenha", senha); } catch (_) {}
+      estadoBuffer[f.dataset.chave] = j.registro;
+      if (!j.salvo) alert("Enviado ao Buffer, mas o armazenamento do painel não está configurado: a marcação de enviado não vai ficar salva.");
+      desenharMes(); if (cache[sel]) $("#det").innerHTML = render(cache[sel]);
+    } catch (err) { msg.className = "bf-msg erro"; msg.textContent = "Falha de conexão: " + err.message; btn.disabled = false; }
+  });
 
   async function abrir(k, rolar) {
     sel = k;
@@ -147,11 +244,23 @@
     }
     const z = e.target.closest("[data-zoom]");
     if (z) { lb.innerHTML = `<img src="${z.src}" alt="">`; lb.hidden = false; return; }
+    const ab = e.target.closest("[data-bf-abrir]");
+    if (ab) { const f = ab.closest(".bf-bloco").querySelector(".bf-form"); f.hidden = false; f.querySelector("[data-quando]").hidden = f.elements.modo.value !== "customScheduled"; ab.hidden = ab.classList.contains("btn-prim"); return; }
+    const fe = e.target.closest("[data-bf-fechar]");
+    if (fe) { const b = fe.closest(".bf-bloco"); b.querySelector(".bf-form").hidden = true; const p = b.querySelector(".btn-prim[data-bf-abrir]"); if (p) p.hidden = false; return; }
+    const dm = e.target.closest("[data-bf-desmarcar]");
+    if (dm) {
+      if (!confirm("Desmarcar como enviado? Isso não apaga o post no Buffer.")) return;
+      const senha = lerSenha() || prompt("Senha do painel") || "";
+      const r = await fetch("api/buffer", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({acao: "desmarcar", senha, chave: dm.dataset.bfDesmarcar})});
+      if (r.ok) { delete estadoBuffer[dm.dataset.bfDesmarcar]; desenharMes(); $("#det").innerHTML = render(cache[sel]); } else alert("Não consegui desmarcar (senha?).");
+      return;
+    }
     const o = e.target.closest(".outro");
     if (o && o.dataset.video) { lb.innerHTML = `<video src="${o.dataset.video}" controls autoplay playsinline></video>`; lb.hidden = false; }
   });
 
-  fetch("dias/index.json", {cache: "no-cache"}).then(r => r.json()).then(j => {
+  Promise.all([fetch("dias/index.json", {cache: "no-cache"}).then(r => r.json()), carregarBuffer()]).then(([j]) => {
     j.dias.forEach(d => indice[d.data] = d);
     const datas = Object.keys(indice).sort();
     const h = hojeISO();

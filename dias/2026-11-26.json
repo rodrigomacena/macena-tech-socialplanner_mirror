@@ -22,7 +22,8 @@
    "principal": true,
    "legenda": "Você pergunta pro ChatGPT \"qual a melhor empresa do meu ramo na minha cidade\"... e a sua não aparece. 😬\n\nIsso tem nome: GEO (Generative Engine Optimization). É o trabalho de fazer a sua marca aparecer nas respostas das IAs, como ChatGPT, Gemini e Perplexity.\n\nAntes, o cliente via 10 links no Google e escolhia. Agora, a IA entrega 1 resposta pronta e escolhe por ele.\n\n4 passos pra começar:\n1️⃣ Responda no seu site as perguntas que o cliente faz, do jeito que ele fala\n2️⃣ Seja citado por outros: avaliações no Google, matérias, listas, parceiros\n3️⃣ Mesma informação em todo lugar: nome, serviço, cidade e contato iguais\n4️⃣ Teste toda semana nas IAs e anote o que mudou\n\nFaz o teste agora e me conta nos comentários: a sua empresa apareceu? 👇\n\nSalva pra fazer com calma e manda pra alguém que tem negócio.\n\n#GEO #InteligenciaArtificial #ChatGPT #MarketingDigital #Empreendedorismo #IAparaNegocios #SEO #Gemini #Perplexity #PequenasEmpresas",
    "video": "midia/2026-11-26/geo.mp4",
-   "capa": "midia/2026-11-26/geo-capa.jpg"
+   "capa": "midia/2026-11-26/geo-capa.jpg",
+   "video_post": "midia/2026-11-26/geo-post.mp4"
   }
  ],
  "carrossel": {
@@ -39,6 +40,15 @@
    "midia/2026-11-26/slide-5.jpg",
    "midia/2026-11-26/slide-6.jpg",
    "midia/2026-11-26/slide-7.jpg"
+  ],
+  "slides_post": [
+   "midia/2026-11-26/slide-1-post.jpg",
+   "midia/2026-11-26/slide-2-post.jpg",
+   "midia/2026-11-26/slide-3-post.jpg",
+   "midia/2026-11-26/slide-4-post.jpg",
+   "midia/2026-11-26/slide-5-post.jpg",
+   "midia/2026-11-26/slide-6-post.jpg",
+   "midia/2026-11-26/slide-7-post.jpg"
   ]
  }
 }
