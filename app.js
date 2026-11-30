@@ -86,8 +86,8 @@
     const revisar = [...reels, ...carr].filter(x => x.status === "em-revisao" || x.status === "rascunho").length;
     const bm = postsBuf[pref.slice(0, 7)];
     const noBuffer = bm ? bm.length : Object.keys(estadoBuffer).filter(k => k.startsWith(pref)).length;
-    const subBuf = bm ? `${pl(bm.filter(p => p.status === "scheduled").length, "agendado", "agendados")} · ${pl(bm.filter(p => p.status === "sent").length, "publicado", "publicados")}` : (postsBufErro[pref.slice(0, 7)] && postsBufErro[pref.slice(0, 7)] !== "carregando" ? "não consegui ler o Buffer" : "lendo o Buffer…");
     const pl = (n, s, p) => `${n} ${n === 1 ? s : p}`;
+    const subBuf = bm ? `${pl(bm.filter(p => p.status === "scheduled").length, "agendado", "agendados")} · ${pl(bm.filter(p => p.status === "sent").length, "publicado", "publicados")}` : (postsBufErro[pref.slice(0, 7)] && postsBufErro[pref.slice(0, 7)] !== "carregando" ? "não consegui ler o Buffer" : "lendo o Buffer…");
     const st = (n, cls, t, sub) => `<div class="stat"><div class="num ${cls}">${n}</div><div style="min-width:0"><b>${t}</b><small>${sub}</small></div></div>`;
     $("#stats").innerHTML =
       st(dias.length, "m", "Dias com pauta", `em ${MESES[mes]}`) +
