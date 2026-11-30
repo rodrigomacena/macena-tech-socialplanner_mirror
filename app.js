@@ -142,6 +142,14 @@
       st(noBuffer, "o", "No Buffer", subBuf);
   }
 
+  // trava os calendários na tela quando os dois cabem inteiros na janela
+  function ajustarFixo() {
+    const bc = $(".bloco-cal"); if (!bc) return;
+    const cabe = bc.offsetHeight + 32 <= window.innerHeight && window.innerWidth > 900;
+    bc.classList.toggle("fixo", cabe);
+  }
+  window.addEventListener("resize", ajustarFixo);
+  if (window.ResizeObserver) new ResizeObserver(ajustarFixo).observe(document.querySelector(".bloco-cal"));
   // menu lateral recolhível (lembra a escolha neste navegador)
   $("#recolher").onclick = () => {
     const r = document.documentElement.classList.toggle("menu-recolhido");
