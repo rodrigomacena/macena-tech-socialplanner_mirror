@@ -30,7 +30,7 @@
     } catch (e) { postsBufErro[chaveMes] = "Falha de conexão"; }
     // o mês visível pode incluir dias do mês vizinho
     desenharMes(true);
-    if (sel && sel.startsWith(chaveMes)) pintarDetalhe();
+    if (sel) pintarDetalhe();
   }
   const chaveB = (data, id) => `${data}:${id}`;
   // Liga cada post do Buffer ao Reel/carrossel da pauta: pelo id salvo ao enviar pelo painel ou pelo começo da legenda.
@@ -230,12 +230,23 @@
   const pill = s => `<span class="pill ${s}">${STATUS[s] || esc(s)}</span>`;
   const copiavel = (txt, rot) => `<div><div class="sec-t"><span class="eye">${rot}</span><button class="copiar" data-copiar>Copiar</button></div><div class="caixa">${esc(txt)}</div></div>`;
 
+  // etiqueta "já usado": o Reel já está no Buffer (publicado ou agendado), foi enviado pelo painel ou foi marcado como postado
+  function usoReel(d, r) {
+    const ch = chaveB(d.data, r.id), p = ligacao.porChave[ch], reg = estadoBuffer[ch];
+    const dm = x => { const t = new Date(x); return isNaN(t) ? "" : `${String(t.getDate()).padStart(2, "0")}/${String(t.getMonth() + 1).padStart(2, "0")}`; };
+    if (p && p.status === "sent") return {cls: "pub", txt: `Postado ${dm(p.sentAt || p.dueAt)}`};
+    if (p && p.status !== "error") return {cls: "ag", txt: p.status === "draft" ? "Rascunho no Buffer" : `Agendado ${dm(p.dueAt)}`};
+    if (reg) return {cls: "ag", txt: "Enviado ao Buffer"};
+    if (r.status === "postado") return {cls: "pub", txt: r.postado_em ? `Postado ${esc(r.postado_em)}` : "Postado"};
+    return null;
+  }
+  const etiquetaUso = (d, r) => { const u = usoReel(d, r); return u ? `<span class="uso ${u.cls}">✓ ${u.txt}</span>` : ""; };
   function blocoReel(r, grande, d) {
     const metas = [pill(r.status||"em-revisao"), r.duracao && `<span class="pill">${String(r.duracao).replace(".",",")} s</span>`,
       r.horario && `<span class="pill hot">postar ${esc(r.horario)}</span>`, r.formato && `<span class="pill">${esc(r.formato)}</span>`,
       r.postado_em && `<span class="pill">em ${esc(r.postado_em)}</span>`].filter(Boolean).join("");
     return `<div class="card" id="r-${esc(r.id)}">
-      <div class="sec-t"><span class="eye">${grande ? "Reel do dia" : "Vídeo"}</span></div>
+      <div class="sec-t"><span class="eye">${grande ? "Reel do dia" : "Vídeo"}</span>${d ? etiquetaUso(d, r).replace('class="uso', 'class="uso inline') : ""}</div>
       <div class="reel">
         ${r.video ? `<video src="${esc(r.video)}" ${r.capa ? `poster="${esc(r.capa)}"` : ""} controls playsinline preload="${grande ? "metadata" : "none"}"></video>` : (r.capa ? `<img src="${esc(r.capa)}" alt="">` : "")}
         <div class="txt">
@@ -279,7 +290,7 @@
       h += `<div class="card"><span class="eye">carrossel</span><p class="lead" style="margin-top:8px">Sem carrossel neste dia. Eles saem 2 a 3 vezes por semana.</p></div>`;
     }
     if (outros.length) h += `<div class="card"><div class="sec-t"><span class="eye">outros vídeos produzidos (${outros.length})</span><small class="dica-arr">Arraste um vídeo até um dia do calendário do Buffer para agendar</small></div><div class="outros">${
-      outros.map(r => `<button class="outro" data-video="${esc(r.video||"")}"${r.video_post ? ` draggable="true" data-arrasta="${esc(d.data + ":" + r.id)}" title="Arraste até um dia do calendário do Buffer para agendar"` : ""}><img src="${esc(r.capa||"")}" alt="" loading="lazy" draggable="false"><span>${esc(r.titulo)}</span><span style="display:flex;align-items:center;gap:6px;color:var(--txt3);font-size:11px"><i class="st ${r.status}"></i>${STATUS[r.status]||""}${r.duracao ? " · " + Math.round(r.duracao) + " s" : ""}</span></button>`).join("")}</div></div>`;
+      outros.map(r => `<button class="outro" data-video="${esc(r.video||"")}"${r.video_post ? ` draggable="true" data-arrasta="${esc(d.data + ":" + r.id)}" title="Arraste até um dia do calendário do Buffer para agendar"` : ""}><span class="outro-capa"><img src="${esc(r.capa||"")}" alt="" loading="lazy" draggable="false">${etiquetaUso(d, r)}</span><span>${esc(r.titulo)}</span><span style="display:flex;align-items:center;gap:6px;color:var(--txt3);font-size:11px"><i class="st ${r.status}"></i>${STATUS[r.status]||""}${r.duracao ? " · " + Math.round(r.duracao) + " s" : ""}</span></button>`).join("")}</div></div>`;
     if (d.ideias && d.ideias.length) h += `<div class="card"><div class="sec-t"><span class="eye">ideias com potencial</span></div><ol class="id">${
       d.ideias.map(i => `<li><b>${esc(i.titulo)}</b>${i.texto ? `<br><span>${esc(i.texto)}</span>` : ""}</li>`).join("")}</ol></div>`;
     if (d.notas) h += `<div class="card"><span class="eye">notas</span><p class="lead" style="margin-top:8px">${esc(d.notas)}</p></div>`;
@@ -611,6 +622,10 @@
     const alvo = (location.hash.slice(1).match(/^\d{4}-\d{2}-\d{2}$/) || [])[0] || (indice[h] ? h : datas[datas.length - 1] || h);
     const dt = parse(alvo); ano = dt.getFullYear(); mes = dt.getMonth();
     abrir(alvo, false);
+    // carrega também o mês atual e o próximo, para saber quais Reels já foram usados mesmo vendo outro mês
+    { const h0 = parse(hojeISO()), h1 = new Date(h0.getFullYear(), h0.getMonth() + 1, 1);
+      const mP = `${h1.getFullYear()}-${String(h1.getMonth() + 1).padStart(2, "0")}`;
+      setTimeout(() => { carregarPostsBuf(`${h0.getFullYear()}-${String(h0.getMonth() + 1).padStart(2, "0")}`); carregarPostsBuf(mP); }, 800); }
     const m = (j.atualizado || "").match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d:\d\d)/);
     if (m) $("#rod").textContent = `Atualizado em ${m[3]}/${m[2]}/${m[1]} às ${m[4]}`;
   });
