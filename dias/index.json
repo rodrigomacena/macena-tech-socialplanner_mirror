@@ -1,5 +1,5 @@
 {
- "atualizado": "2026-11-30T15:49-03:00",
+ "atualizado": "2026-12-01T06:54-03:00",
  "dias": [
   {
    "data": "2026-11-26",
@@ -279,6 +279,23 @@
     "leg": "Seu negócio está pronto pro cliente que chega pela IA?\n\nCada vez mais gente pede pro ChatGPT, pro Gemini ou pra Meta AI indicar onde comprar. Lá fora, loja já r",
     "envio": true
    },
+   "tendencias": 3
+  },
+  {
+   "data": "2026-12-01",
+   "titulo": "A voz do ChatGPT vai mudar",
+   "reels": [
+    {
+     "id": "voz-chatgpt-gpt-live",
+     "titulo": "A voz do ChatGPT vai mudar (GPT Live) + 3 usos",
+     "status": "em-revisao",
+     "principal": true,
+     "horario": "12:30",
+     "leg": "A voz do ChatGPT vai mudar no dia 11 de dezembro.\n\nA OpenAI vai aposentar os modos de voz antigos (padrão e avançado) e tudo passa para o GPT Live, uma conversa",
+     "envio": true
+    }
+   ],
+   "carrossel": null,
    "tendencias": 3
   }
  ]

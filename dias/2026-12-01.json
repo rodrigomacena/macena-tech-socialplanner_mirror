@@ -1,0 +1,68 @@
+{
+ "data": "2026-12-01",
+ "titulo": "A voz do ChatGPT vai mudar",
+ "destaque": "vai mudar",
+ "resumo": "Terça sem carrossel: no dia 11/12 o ChatGPT troca os modos de voz antigos pelo GPT Live. O Reel explica o que muda e dá 3 usos da voz da IA no dia a dia.",
+ "tendencias": [
+  {
+   "titulo": "ChatGPT aposenta os modos de voz padrão e avançado em 11/12",
+   "angulo": "Quem usa a IA por voz vai notar a troca; as conversas ficam salvas.",
+   "fonte": "TechRepublic e central de ajuda da OpenAI",
+   "url": "https://www.techrepublic.com/article/news-chatgpt-voice-modes-december-11/"
+  },
+  {
+   "titulo": "Anthropic adia o próximo modelo para janeiro e reforça segurança",
+   "angulo": "As empresas de IA estão pisando no freio: bom gancho para falar de confiança.",
+   "fonte": "wpnews, 01/12",
+   "url": "https://wpnews.pro/news/ai-daily-digest-december-1-2026-anthropic-hits-the-brakes-openai-proposes-a-and"
+  },
+  {
+   "titulo": "WhatsApp testa selo para imagens e áudios feitos com IA nos canais",
+   "angulo": "Ajuda a separar o real do gerado; útil contra golpe.",
+   "fonte": "CN1",
+   "url": "https://www.cn1.com.br/noticias/7/145437,whatsapp-testa-selo-de-aviso-para-imagens-do-chatgpt-e-gemini-em-canais"
+  }
+ ],
+ "ideias": [
+  {
+   "titulo": "Fiz uma entrevista de emprego com a IA por voz",
+   "texto": "Gravação de tela do teste real, com a nota que ela deu. Formato prova na prática."
+  },
+  {
+   "titulo": "5 coisas pra pedir à IA enquanto você dirige ou cozinha",
+   "texto": "Lista rápida de usos mãos livres; boa para carrossel de quarta."
+  },
+  {
+   "titulo": "Como saber se a foto do WhatsApp foi feita por IA",
+   "texto": "3 sinais simples + o selo novo que está em teste. Tema anti-golpe que costuma ser compartilhado."
+  }
+ ],
+ "reels": [
+  {
+   "id": "voz-chatgpt-gpt-live",
+   "titulo": "A voz do ChatGPT vai mudar (GPT Live) + 3 usos",
+   "formato": "Reel narrado",
+   "duracao": 39.6,
+   "status": "em-revisao",
+   "principal": true,
+   "horario": "12:30",
+   "texto_capa": "A voz do ChatGPT vai mudar",
+   "capa_segundo": 5.6,
+   "roteiro": [
+    "Você conversa com o ChatGPT por voz?",
+    "No dia onze de dezembro, essa voz vai mudar.",
+    "A OpenAI vai aposentar os modos de voz antigos, e tudo passa para o GPT Live, uma conversa mais natural.",
+    "Suas conversas continuam salvas no histórico. Nada se perde.",
+    "E dá pra usar isso no dia a dia?",
+    "Dá sim! Treinar uma entrevista de emprego em voz alta. Pedir uma receita enquanto cozinha, sem tocar no celular. E ensaiar aquela conversa difícil com um cliente.",
+    "Só lembra de conferir as informações importantes antes de usar.",
+    "Salva esse vídeo e manda pra quem só usa a IA digitando!"
+   ],
+   "legenda": "A voz do ChatGPT vai mudar no dia 11 de dezembro.\n\nA OpenAI vai aposentar os modos de voz antigos (padrão e avançado) e tudo passa para o GPT Live, uma conversa mais natural. Suas conversas continuam salvas no histórico.\n\n3 jeitos de usar a voz da IA no dia a dia:\n1. Treinar uma entrevista de emprego em voz alta\n2. Pedir uma receita enquanto cozinha, sem tocar no celular\n3. Ensaiar aquela conversa difícil com um cliente\n\nSó lembra de conferir datas, valores e nomes antes de usar.\n\nSalva pra testar e manda pra quem só usa a IA digitando. Você já conversa com a IA por voz? Conta aqui.\n\n#inteligenciaartificial #ia #chatgpt #dicasdeia #produtividade",
+   "video": "midia/2026-12-01/voz-chatgpt-gpt-live.mp4",
+   "video_post": "midia/2026-12-01/voz-chatgpt-gpt-live-post.mp4",
+   "capa": "midia/2026-12-01/voz-chatgpt-gpt-live-capa.jpg"
+  }
+ ],
+ "notas": "Sem carrossel hoje (terça). Semana 30/11 a 06/12: 1 de 3 carrosséis. Narração feita com a voz 'Macena - Default' da conta ElevenLabs atual, porque a voz antiga não existe nesta chave."
+}
